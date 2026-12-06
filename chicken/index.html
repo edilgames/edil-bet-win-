@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHICKEN 2 ROAD</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #090c0b;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .game-shell {
+      width: 100%;
+      max-width: 450px;
+      min-height: 100vh;
+      background: #111614;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid #222c28;
+      border-right: 1px solid #222c28;
+    }
+
+    .top-header {
+      background: #161b19;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #252f2b;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+    }
+
+    .road-badge {
+      background: #ef4444;
+      color: #ffffff;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+    }
+
+    .wallet-pill {
+      background: #232a27;
+      border: 1px solid #35403b;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .wallet-pill span {
+      color: #facc15;
+      font-size: 0.7rem;
+      margin-left: 3px;
+    }
+
+    .road-stage {
+      position: relative;
+      height: 410px;
+      background: #6b7075;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .grass-strip {
+      width: 30px;
+      background: #65a33a;
+      border-right: 2px solid #4d7c2b;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .grass-dot {
+      position: absolute;
+      left: 7px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #4d7c2b;
+    }
+
+    .sidewalk-strip {
+      width: 54px;
+      background: #9ca3af;
+      border-right: 3px solid #6b7280;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .street-lamp {
+      position: absolute;
+      top: 24px;
+      left: 12px;
+      width: 24px;
+      height: 110px;
+      border-left: 4px solid #6b7280;
+      border-top: 4px solid #6b7280;
+      border-top-left-radius: 12px;
+    }
+
+    .street-lamp::after {
+      content: "";
+      position: absolute;
+      top: -6px;
+      right: -8px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fef08a;
+      box-shadow: 0 0 24px 12px rgba(254, 240, 138, 0.45);
+    }
+
+    .lanes-area {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      background: #6b7075;
+    }
+
+    /* Odd nodes and dot-dot-dot dividers across the road */
+    .odds-track-row {
+      position: absolute;
+      top: 245px;
+      left: 0;
+      right: 0;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .odd-node {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #374151, #111827);
+      border: 2px solid #4b5563;
+      color: #f3f4f6;
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+
+    .odd-node.passed {
+      background: radial-gradient(circle at 35% 30%, #22c55e, #15803d);
+      border-color: #86efac;
+      color: #ffffff;
+    }
+
+    .dot-bridge {
+      flex: 1;
+      height: 0;
+      border-top: 3px dotted #e5e7eb;
+      margin: 0 3px;
+      opacity: 0.85;
+    }
+
+    /* Chicken facing right toward the asphalt road */
+    .chicken-sprite {
+      position: absolute;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      transform: translate(-50%, -50%) scaleX(-1);
+      z-index: 10;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+      transition: left 0.22s ease, top 0.22s ease;
+    }
+
+    .chicken-comb {
+      position: absolute;
+      top: -6px;
+      width: 16px;
+      height: 10px;
+      background: #ef4444;
+      border-radius: 6px 6px 0 0;
+    }
+
+    /* 4 Non-overlapping vehicles with zero text labels */
+    .vehicle {
+      position: absolute;
+      width: 46px;
+      height: 74px;
+      border-radius: 9px;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.55);
+      border: 2px solid #1f2937;
+      overflow: hidden;
+    }
+
+    .vehicle.v-yellow {
+      background: linear-gradient(180deg, #1f2937 0%, #1f2937 54%, #facc15 54%, #eab308 100%);
+    }
+
+    .vehicle.v-ice {
+      background: linear-gradient(180deg, #f8fafc 0%, #f8fafc 50%, #38bdf8 50%, #0284c7 100%);
+    }
+
+    .vehicle.v-ice::before {
+      content: "";
+      position: absolute;
+      top: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 18px;
+      border-radius: 50% 50% 8px 8px;
+      background: linear-gradient(180deg, #f59e0b 0%, #ec4899 55%, #f472b6 100%);
+    }
+
+    .vehicle.v-red {
+      background: linear-gradient(180deg, #334155 0%, #334155 52%, #ef4444 52%, #b91c1c 100%);
+    }
+
+    .vehicle.v-teal {
+      background: linear-gradient(180deg, #1e293b 0%, #1e293b 52%, #14b8a6 52%, #0f766e 100%);
+    }
+
+    .veh-lights {
+      position: absolute;
+      bottom: 5px;
+      left: 5px;
+      right: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .veh-light {
+      width: 8px;
+      height: 4px;
+      border-radius: 2px;
+      background: #fef08a;
+      box-shadow: 0 0 8px #fef08a;
+    }
+
+    .status-toast {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #334155;
+      color: #f8fafc;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      z-index: 15;
+      white-space: nowrap;
+    }
+
+    .controls-panel {
+      background: #141917;
+      padding: 10px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .bet-stepper {
+      background: #1c2220;
+      border: 1px solid #2b3430;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .min-max-btn {
+      background: #272f2c;
+      border: none;
+      border-radius: 6px;
+      color: #cbd5e1;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    .bet-amount-text {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .preset-btn {
+      background: #1c2220;
+      border: 1px solid #2b3430;
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 8px 4px;
+      cursor: pointer;
+    }
+
+    .preset-btn span {
+      color: #94a3b8;
+      font-size: 0.65rem;
+    }
+
+    .diff-select {
+      width: 100%;
+      background: #1c2220;
+      border: 1px solid #2b3430;
+      border-radius: 8px;
+      color: #f8fafc;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 9px 12px;
+      cursor: pointer;
+    }
+
+    .primary-play-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+      color: #06210e;
+      font-size: 1.02rem;
+      font-weight: 900;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+    }
+
+    .primary-play-btn.cashout {
+        background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+      color: #1c1917;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <header class="top-header">
+      <div class="brand-row">
+        <span>CHICKEN</span>
+        <span class="road-badge">2</span>
+        <span>ROAD</span>
+      </div>
+      <div class="wallet-pill" id="balancePill">0.00 <span>ETB</span></div>
+    </header>
+
+    <section class="road-stage" id="roadStage">
+      <div class="grass-strip">
+        <div class="grass-dot" style="top: 38px;"></div>
+        <div class="grass-dot" style="top: 145px;"></div>
+        <div class="grass-dot" style="top: 238px;"></div>
+      </div>
+      <div class="sidewalk-strip">
+        <div class="street-lamp"></div>
+      </div>
+
+      <div class="lanes-area" id="lanesArea">
+        <div class="status-toast" id="statusToast">0.00 ETB · READY</div>
+
+        <!-- 4 Odds separated by dot-dot-dot bridges -->
+        <div class="odds-track-row">
+          <div class="odd-node" id="node0">1.00x</div>
+          <div class="dot-bridge"></div>
+          <div class="odd-node" id="node1">1.17x</div>
+          <div class="dot-bridge"></div>
+          <div class="odd-node" id="node2">1.38x</div>
+          <div class="dot-bridge"></div>
+          <div class="odd-node" id="node3">1.65x</div>
+        </div>
+
+        <!-- 4 Dedicated non-overlapping vehicles on separate lanes -->
+        <div class="vehicle v-yellow" id="veh0" style="left: 14%; top: 80px;">
+          <div class="veh-lights"><span class="veh-light"></span><span class="veh-light"></span></div>
+        </div>
+
+        <div class="vehicle v-ice" id="veh1" style="left: 38%; top: 290px;">
+          <div class="veh-lights"><span class="veh-light"></span><span class="veh-light"></span></div>
+        </div>
+
+        <div class="vehicle v-red" id="veh2" style="left: 62%; top: 110px;">
+          <div class="veh-lights"><span class="veh-light"></span><span class="veh-light"></span></div>
+        </div>
+
+        <div class="vehicle v-teal" id="veh3" style="left: 86%; top: 320px;">
+          <div class="veh-lights"><span class="veh-light"></span><span class="veh-light"></span></div>
+        </div>
+      </div>
+
+      <div class="chicken-sprite" id="chickenSprite" style="left: 58px; top: 245px;">
+        <span class="chicken-comb"></span>
+        <span>🐔</span>
+      </div>
+    </section>
+
+    <section class="controls-panel">
+      <div class="bet-stepper">
+        <button type="button" class="min-max-btn" onclick="setBetVal(2)">MIN</button>
+        <div class="bet-amount-text" id="betDisplay">2</div>
+        <button type="button" class="min-max-btn" onclick="setBetVal(100)">MAX</button>
+      </div>
+
+      <div class="preset-grid">
+        <button type="button" class="preset-btn" onclick="setBetVal(4)">4 <span>ETB</span></button>
+        <button type="button" class="preset-btn" onclick="setBetVal(8)">8 <span>ETB</span></button>
+        <button type="button" class="preset-btn" onclick="setBetVal(12)">12 <span>ETB</span></button>
+        <button type="button" class="preset-btn" onclick="setBetVal(20)">20 <span>ETB</span></button>
+      </div>
+
+      <select class="diff-select" id="difficultySelect" onchange="applyDifficultyOdds()">
+        <option value="easy" selected>Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+        <option value="hardcore">Hardcore</option>
+      </select>
+
+      <button type="button" class="primary-play-btn" id="mainActionBtn" onclick="onMainAction()">Play</button>
+    </section>
+  </div>
+
+  <script>
+    var balance = 0.0;
+    var currentBet = 2;
+    var inRound = false;
+    var stepIndex = -1;
+    var currentOdd = 1.0;
+
+    var ODDS_BY_LEVEL = {
+      easy: [1.00, 1.17, 1.38, 1.65],
+      medium: [1.10, 1.32, 1.62, 2.05],
+      hard: [1.25, 1.65, 2.25, 3.10],
+      hardcore: [1.44, 2.20, 3.40, 5.20]
+    };
+
+    var STEP_POSITIONS = [
+      { left: "105px", top: "245px" },
+      { left: "178px", top: "245px" },
+      { left: "252px", top: "245px" },
+      { left: "326px", top: "245px" }
+    ];
+
+    // 4 vehicles on separate horizontal lane offsets so they never cross or overlap
+    var vehicles = [
+      { el: document.getElementById("veh0"), laneLeft: "14%", y: 80, speed: 1.9, accel: 0.004, dir: 1 },
+      { el: document.getElementById("veh1"), laneLeft: "38%", y: 290, speed: 2.5, accel: 0.006, dir: -1 },
+      { el: document.getElementById("veh2"), laneLeft: "62%", y: 110, speed: 3.1, accel: 0.008, dir: 1 },
+      { el: document.getElementById("veh3"), laneLeft: "86%", y: 320, speed: 3.7, accel: 0.010, dir: -1 }
+    ];
+
+    function setToast(msg) {
+      var el = document.getElementById("statusToast");
+      if (el) el.textContent = msg;
+    }
+
+    function syncHeaderAndBet() {
+      var balEl = document.getElementById("balancePill");
+      var betEl = document.getElementById("betDisplay");
+      if (balEl) balEl.innerHTML = balance.toFixed(2) + " <span>ETB</span>";
+      if (betEl) betEl.textContent = String(currentBet);
+    }
+
+    function setBetVal(val) {
+      if (inRound) return;
+      currentBet = Math.max(1, Number(val) || 2);
+      syncHeaderAndBet();
+    }
+
+    function getLevelOdds() {
+      var sel = document.getElementById("difficultySelect");
+      var lvl = sel ? sel.value : "easy";
+      return ODDS_BY_LEVEL[lvl] || ODDS_BY_LEVEL.easy;
+    }
+
+    function applyDifficultyOdds() {
+      var odds = getLevelOdds();
+      for (var i = 0; i < 4; i++) {
+        var node = document.getElementById("node" + i);
+        if (node) node.textContent = odds[i].toFixed(2) + "x";
+      }
+      var sel = document.getElementById("difficultySelect");
+      var label = sel ? sel.options[sel.selectedIndex].text : "Easy";
+      setToast(label + " · " + odds[0].toFixed(2) + "x");
+    }
+
+    function resetChicken() {
+      stepIndex = -1;
+      currentOdd = 1.0;
+      var ch = document.getElementById("chickenSprite");
+      if (ch) {
+        ch.style.left = "58px";
+        ch.style.top = "245px";
+      }
+      for (var i = 0; i < 4; i++) {
+        var node = document.getElementById("node" + i);
+        if (node) node.classList.remove("passed");
+      }
+    }
+
+    function setPlayButtonState(isCashout) {
+      var btn = document.getElementById("mainActionBtn");
+      if (!btn) return;
+      if (isCashout) {
+        btn.textContent = "Cash Out (" + (currentBet * currentOdd).toFixed(2) + " ETB)";
+        btn.classList.add("cashout");
+      } else {
+        btn.textContent = "Play";
+        btn.classList.remove("cashout");
+      }
+    }
+
+    function onMainAction() {
+      var odds = getLevelOdds();
+
+      if (!inRound) {
+        if (currentBet > balance) {
+          setToast("Balance: " + balance.toFixed(2) + " ETB");
+          return;
+        }
+        balance -= currentBet;
+        inRound = true;
+        stepIndex = 0;
+        currentOdd = odds[0];
+        syncHeaderAndBet();
+
+        var ch = document.getElementById("chickenSprite");
+        if (ch) {
+          ch.style.left = STEP_POSITIONS[0].left;
+          ch.style.top = STEP_POSITIONS[0].top;
+        }
+        var n0 = document.getElementById("node0");
+        if (n0) n0.classList.add("passed");
+
+        setPlayButtonState(true);
+        setToast("Odd " + currentOdd.toFixed(2) + "x");
+        return;
+      }
+
+      stepIndex += 1;
+      if (stepIndex < STEP_POSITIONS.length) {
+        currentOdd = odds[stepIndex];
+        var ch2 = document.getElementById("chickenSprite");
+        if (ch2) {
+          ch2.style.left = STEP_POSITIONS[stepIndex].left;
+          ch2.style.top = STEP_POSITIONS[stepIndex].top;
+        }
+        var nodeNext = document.getElementById("node" + stepIndex);
+        if (nodeNext) nodeNext.classList.add("passed");
+
+        var sel = document.getElementById("difficultySelect");
+        var lvl = sel ? sel.value : "easy";
+        var crashChance = lvl === "easy" ? 0.14 : lvl === "medium" ? 0.24 : lvl === "hard" ? 0.34 : 0.44;
+
+        if (Math.random() < crashChance) {
+          inRound = false;
+          setPlayButtonState(false);
+          setToast("Hit · 0.00 ETB");
+          setTimeout(resetChicken, 900);
+          return;
+        }
+
+        setPlayButtonState(true);
+        setToast("Odd " + currentOdd.toFixed(2) + "x");
+      } else {
+        var payout = currentBet * currentOdd;
+        balance += payout;
+        inRound = false;
+        syncHeaderAndBet();
+        setPlayButtonState(false);
+        setToast("+" + payout.toFixed(2) + " ETB");
+        setTimeout(resetChicken, 900);
+      }
+    }
+
+    function animateVehicles() {
+      for (var i = 0; i < vehicles.length; i++) {
+        var v = vehicles[i];
+        v.speed = Math.min(5.6, v.speed + v.accel);
+        v.y += v.speed * v.dir;
+
+        if (v.dir === 1 && v.y > 465) {
+          v.y = -55;
+          v.speed = 1.8 + i * 0.55;
+        } else if (v.dir === -1 && v.y < -55) {
+          v.y = 465;
+          v.speed = 2.0 + i * 0.55;
+        }
+
+        if (v.el) {
+          v.el.style.left = v.laneLeft;
+          v.el.style.top = v.y + "px";
+        }
+      }
+      requestAnimationFrame(animateVehicles);
+    }
+
+    applyDifficultyOdds();
+    syncHeaderAndBet();
+    requestAnimationFrame(animateVehicles);
+  </script>
+</body>
+</html>
