@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PENALTY NATIONS CUP</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #0b1220;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .pen-shell {
+      width: 100%;
+      max-width: 450px;
+      min-height: 100vh;
+      background: #14171d;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid #2b2f38;
+      border-right: 1px solid #2b2f38;
+      position: relative;
+    }
+
+    /* Top Bar */
+    .top-strip {
+      background: #0b0e13;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1f242d;
+    }
+
+    .l-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid #4b5563;
+      background: #181b20;
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .top-bal-chip {
+      background: #181b20;
+      border: 1px solid #374151;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .top-bal-chip span.br {
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 0.65rem;
+      padding: 1px 5px;
+      border-radius: 999px;
+      margin-right: 4px;
+    }
+
+    /* Game Sub-Header */
+    .pen-sub-header {
+      background: #0d1016;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e2430;
+    }
+
+    .pen-title-badge {
+      font-size: 0.85rem;
+      font-weight: 900;
+      line-height: 1.05;
+      color: #e0f2fe;
+      letter-spacing: 0.4px;
+    }
+
+    .pen-title-badge span {
+      color: #38bdf8;
+    }
+
+    .etb-bal-pill {
+      background: #1a1f29;
+      border: 1px solid #2e3646;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .etb-tag {
+      background: #475569;
+      color: #f8fafc;
+      font-size: 0.62rem;
+      padding: 1px 5px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+
+    .ham-btn {
+      background: none;
+      border: none;
+      color: #e2e8f0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    /* Stadium & Pitch */
+    .stadium-arena {
+      position: relative;
+      height: 445px;
+      background: linear-gradient(180deg, #4b79b8 0%, #7aa5d6 34%, #2f8536 34%, #246e2b 100%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 12px 12px;
+    }
+
+    /* Multiplier Ribbon */
+    .mult-ribbon {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      overflow-x: auto;
+      z-index: 6;
+    }
+
+    .mult-step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 44px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .mult-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      margin-bottom: 3px;
+    }
+
+    .mult-step-item.active .mult-dot {
+      background: #facc15;
+      box-shadow: 0 0 8px #facc15;
+    }
+
+    .mult-step-item.active {
+      color: #fde047;
+    }
+
+    /* Goal Frame & Shoot Targets */
+    .goal-zone-wrap {
+      position: relative;
+      width: 86%;
+      max-width: 340px;
+      height: 185px;
+      margin: 6px auto 0;
+      border: 5px solid #f8fafc;
+      border-bottom: 2px dashed rgba(255, 255, 255, 0.65);
+      background: repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.14) 0px,
+          rgba(255, 255, 255, 0.14) 2px,
+          transparent 2px,
+          transparent 22px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.14) 0px,
+          rgba(255, 255, 255, 0.14) 2px,
+          transparent 2px,
+          transparent 22px
+        ),
+        rgba(15, 23, 42, 0.22);
+      border-radius: 6px 6px 0 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      z-index: 5;
+    }
+
+    /* Keeper / Soldier patrolling gently left & right */
+    .keeper-soldier {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 7;
+      animation: soldierPatrol 1.8s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes soldierPatrol {
+      0% { transform: translateX(-82px); }
+      100% { transform: translateX(34px); }
+    }
+
+    .soldier-helmet {
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .soldier-body {
+      background: linear-gradient(180deg, #3f6212 0%, #1a2e05 100%);
+      border: 2px solid #a3e635;
+      border-radius: 8px 8px 4px 4px;
+      padding: 2px 8px;
+      font-size: 0.62rem;
+      font-weight: 900;
+      color: #ecfccb;
+      letter-spacing: 0.4px;
+    }
+
+    .soldier-gloves {
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+
+    /* 5 clickable aim targets inside goal */
+    .aim-target-btn {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: rgba(15, 23, 42, 0.45);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+      z-index: 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .aim-target-btn:hover {
+      background: rgba(34, 197, 94, 0.85);
+      transform: scale(1.12);
+    }
+
+    .aim-tl { top: 10px; left: 12px; }
+    .aim-tr { top: 10px; right: 12px; }
+    .aim-c  { top: 14px; left: 50%; transform: translateX(-50%); }
+    .aim-bl { bottom: 12px; left: 14px; }
+    .aim-br { bottom: 12px; right: 14px; }
+
+    /* VS Flags + Center Ball + BUY BONUS row */
+    .pitch-mid-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 8;
+      margin-top: auto;
+    }
+
+    .vs-flags-btn {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .flag-chip {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .soccer-ball-btn {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 3px solid #86efac;
+      background: radial-gradient(circle at 35% 30%, #ffffff, #cbd5e1);
+      color: #0f172a;
+      font-size: 1.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(74, 222, 128, 0.65);
+      transition: transform 0.2s ease;
+    }
+
+    .soccer-ball-btn.kick-anim {
+      transform: translateY(-48px) scale(0.88);
+    }
+
+    .buy-bonus-btn {
+      background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+      border: 2px solid #fef08a;
+      border-radius: 10px;
+      padding: 10px 10px;
+      color: #111827;
+      font-size: 0.76rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Bottom Control Deck */
+    .pen-bottom-deck {
+      background: #14171d;
+      padding: 10px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      position: relative;
+    }
+
+    .pen-deck-row {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pen-box {
+      background: #21252e;
+      border: 1px solid #2e3440;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pen-lbl {
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: #94a3b8;
+      line-height: 1.15;
+    }
+
+    .pen-val-big {
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .pen-arrows {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .pen-arr-btn {
+      width: 24px;
+      height: 20px;
+      border-radius: 5px;
+      border: 1px solid #374151;
+      background: #2b303c;
+      color: #cbd5e1;
+      font-size: 0.62rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* Difficulty Picker Popover */
+    .diff-popover {
+      display: none;
+      position: absolute;
+      bottom: 86px;
+      left: 12px;
+      width: 210px;
+      background: #1b1f27;
+      border: 1px solid #3b4252;
+      border-radius: 12px;
+      padding: 8px;
+      z-index: 30;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65);
+    }
+
+    .diff-popover.open {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .diff-choice-btn {
+      background: #262b36;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      padding: 8px;
+      color: #f8fafc;
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .diff-choice-btn.selected {
+      border-color: #22c55e;
+      color: #4ade80;
+    }
+
+    /* Country Selection Modal on Entry */
+    .country-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.86);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .country-modal-backdrop.hidden {
+      display: none;
+    }
+
+    .country-modal-card {
+      width: 100%;
+      max-width: 410px;
+      background: #1c1f26;
+      border: 1px solid #333946;
+      border-radius: 16px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .country-modal-title {
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #e2e8f0;
+      line-height: 1.3;
+    }
+
+    .country-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .country-tile-btn {
+      background: #252932;
+      border: 2px solid #343a46;
+      border-radius: 10px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      color: #f1f5f9;
+      font-size: 0.62rem;
+      font-weight: 800;
+    }
+
+    .country-tile-btn.picked {
+      border-color: #facc15;
+      background: #2f3542;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.35);
+    }
+
+    .country-flag-em {
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+
+    .confirm-country-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+      color: #111827;
+      font-size: 0.8rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="pen-shell">
+    <header class="top-strip">
+      <div class="l-circle">L</div>
+      <div class="top-bal-chip"><span class="br">Br</span> <span id="topMiniBal">0.00</span></div>
+    </header>
+
+    <div class="pen-sub-header">
+      <div class="pen-title-badge">PENALTY<br /><span>NATIONS CUP</span></div>
+      <div class="etb-bal-pill"><span id="etbBalanceVal">0.00</span><span class="etb-tag">ETB</span></div>
+      <button type="button" class="ham-btn" id="openCountryBtn" title="Select Country">☰</button>
+      </div>
+
+    <section class="stadium-arena">
+      <div class="mult-ribbon" id="multRibbon"></div>
+
+      <div class="goal-zone-wrap">
+        <button type="button" class="aim-target-btn aim-tl" data-zone="0" title="Top Left">↖</button>
+        <button type="button" class="aim-target-btn aim-c"  data-zone="1" title="Top Center">↑</button>
+        <button type="button" class="aim-target-btn aim-tr" data-zone="2" title="Top Right">↗</button>
+        <button type="button" class="aim-target-btn aim-bl" data-zone="3" title="Bottom Left">↙</button>
+        <button type="button" class="aim-target-btn aim-br" data-zone="4" title="Bottom Right">↘</button>
+
+        <!-- Soldier / Keeper patrolling gently left & right -->
+        <div class="keeper-soldier" id="keeperSoldier">
+          <span class="soldier-helmet">🪖</span>
+          <span class="soldier-body">SOLDIER</span>
+          <span class="soldier-gloves">🧤</span>
+        </div>
+      </div>
+
+      <div class="pitch-mid-row">
+        <button type="button" class="vs-flags-btn" id="vsFlagsBtn" title="Change Country">
+          <span class="flag-chip" id="myFlagEmoji">🇪🇹</span>
+          <span>VS</span>
+          <span class="flag-chip" id="oppFlagEmoji">🇳🇱</span>
+        </button>
+
+        <button type="button" class="soccer-ball-btn" id="centerBallBtn" title="Shoot">⚽</button>
+
+        <button type="button" class="buy-bonus-btn" id="buyBonusBtn">BUY BONUS</button>
+      </div>
+    </section>
+
+    <section class="pen-bottom-deck">
+      <div class="diff-popover" id="diffPopover">
+        <button type="button" class="diff-choice-btn" data-diff="EASY">PENALTY-NATIONS-CUP.EASY</button>
+        <button type="button" class="diff-choice-btn" data-diff="MEDIUM">PENALTY-NATIONS-CUP.MEDIUM</button>
+        <button type="button" class="diff-choice-btn" data-diff="HARD">PENALTY-NATIONS-CUP.HARD</button>
+      </div>
+
+      <div class="pen-deck-row">
+        <div class="pen-box">
+          <div>
+            <div class="pen-lbl">PENALTY-NATIONS-<br />CUP.DIFFICULTY</div>
+            <div class="pen-val-big" id="diffLabelMain">PENALTY-NATIONS-CUP.EASY</div>
+          </div>
+          <div class="pen-arrows">
+            <button type="button" class="pen-arr-btn" id="diffUpBtn">^</button>
+            <button type="button" class="pen-arr-btn" id="diffDownBtn">v</button>
+          </div>
+        </div>
+
+        <div class="pen-box">
+          <div>
+            <div class="pen-lbl">PENALTY-NATIONS-<br />CUP.BET</div>
+            <div class="pen-val-big">ETB <span id="betValMain">20</span></div>
+          </div>
+          <div class="pen-arrows">
+            <button type="button" class="pen-arr-btn" id="betUpBtn">^</button>
+            <button type="button" class="pen-arr-btn" id="betDownBtn">v</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pen-deck-row">
+        <div class="pen-box">
+          <span class="pen-lbl">PENALTY-NATIONS-CUP.LAST_WIN</span>
+          <span class="pen-val-big">ETB <span id="lastWinMain">0</span></span>
+        </div>
+
+        <button type="button" class="pen-box" id="cashoutActionBtn" style="justify-content:center; cursor:pointer;">
+          <span class="pen-val-big" id="cashoutActionTxt">CASHOUT</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Country Selection Modal shown on entry -->
+  <div class="country-modal-backdrop" id="countryModal">
+    <div class="country-modal-card">
+      <div class="country-modal-title">
+        penalty-nations-cup.COUNTRY_SELECT_TITLE<br />
+        <span style="color:#facc15; font-size:0.74rem;">Select Your Team (Ethiopia Included)</span>
+      </div>
+      <div class="country-grid" id="countryGrid"></div>
+      <button type="button" class="confirm-country-btn" id="confirmCountryBtn">
+        penalty-nations-cup.COUNTRY_SELECT_CONFIRM
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var balance = 0.0;
+      var bet = 20;
+      var lastWin = 0;
+      var inRound = false;
+      var goalStep = 0;
+      var currentMult = 1.0;
+
+      var COUNTRIES = [
+        { code: "ET", name: "Ethiopia", flag: "\uD83C\uDDEA\uD83C\uDDF9" },
+        { code: "BR", name: "Brazil", flag: "\uD83C\uDDE7\uD83C\uDDF7" },
+        { code: "AR", name: "Argentina", flag: "\uD83C\uDDE6\uD83C\uDDF7" },
+        { code: "FR", name: "France", flag: "\uD83C\uDDEB\uD83C\uDDF7" },
+        { code: "DE", name: "Germany", flag: "\uD83C\uDDE9\uD83C\uDDEA" },
+        { code: "GB", name: "England", flag: "\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC65\uDB40\uDC6E\uDB40\uDC67\uDB40\uDC7F" },
+        { code: "ES", name: "Spain", flag: "\uD83C\uDDEA\uD83C\uDDF8" },
+        { code: "PT", name: "Portugal", flag: "\uD83C\uDDF5\uD83C\uDDF9" },
+        { code: "MX", name: "Mexico", flag: "\uD83C\uDDF2\uD83C\uDDFD" },
+        { code: "NL", name: "Netherlands", flag: "\uD83C\uDDF3\uD83C\uDDF1" },
+        { code: "US", name: "USA", flag: "\uD83C\uDDFA\uD83C\uDDF8" },
+        { code: "BE", name: "Belgium", flag: "\uD83C\uDDE7\uD83C\uDDEA" },
+        { code: "UY", name: "Uruguay", flag: "\uD83C\uDDFA\uD83C\uDDFE" },
+        { code: "HR", name: "Croatia", flag: "\uD83C\uDDED\uD83C\uDDF7" },
+        { code: "CO", name: "Colombia", flag: "\uD83C\uDDE8\uD83C\uDDF4" },
+        { code: "MA", name: "Morocco", flag: "\uD83C\uDDF2\uD83C\uDDE6" },
+        { code: "JP", name: "Japan", flag: "\uD83C\uDDEF\uD83C\uDDF5" },
+        { code: "KR", name: "Korea", flag: "\uD83C\uDDF0\uD83C\uDDF7" },
+        { code: "SN", name: "Senegal", flag: "\uD83C\uDDF8\uD83C\uDDF3" },
+        { code: "SE", name: "Sweden", flag: "\uD83C\uDDF8\uD83C\uDDEA" },
+        { code: "AU", name: "Australia", flag: "\uD83C\uDDE6\uD83C\uDDFA" },
+        { code: "SA", name: "Saudi", flag: "\uD83C\uDDF8\uD83C\uDDE6" },
+        { code: "EG", name: "Egypt", flag: "\uD83C\uDDEA\uD83C\uDDEC" },
+        { code: "TR", name: "Turkey", flag: "\uD83C\uDDF9\uD83C\uDDF7" },
+        { code: "GH", name: "Ghana", flag: "\uD83C\uDDEC\uD83C\uDDED" }
+      ];
+
+      var selectedCountryIdx = 0; // Default Ethiopia first
+      var opponentIdx = 9;         // Netherlands
+
+      var DIFF_KEYS = ["EASY", "MEDIUM", "HARD"];
+      var diffIdx = 0;
+
+      var MULT_TRACKS = {
+        EASY:   [1.0, 1.45, 2.10, 3.05, 4.50, 7.20],
+        MEDIUM: [1.0, 1.80, 3.38, 6.33, 11.87, 22.25],
+        HARD:   [1.0, 2.88, 8.64, 25.92, 77.76, 233.28]
+      };
+
+      function getDiffKey() {
+        return DIFF_KEYS[diffIdx];
+      }
+
+      function getTrack() {
+        return MULT_TRACKS[getDiffKey()] || MULT_TRACKS.MEDIUM;
+      }
+
+      function renderCountryGrid() {
+        var grid = document.getElementById("countryGrid");
+        grid.innerHTML = "";
+        for (var i = 0; i < COUNTRIES.length; i++) {
+          var c = COUNTRIES[i];
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "country-tile-btn" + (i === selectedCountryIdx ? " picked" : "");
+
+          var em = document.createElement("span");
+          em.className = "country-flag-em";
+          em.textContent = c.flag;
+
+          var nm = document.createElement("span");
+          nm.textContent = c.name;
+
+          btn.appendChild(em);
+          btn.appendChild(nm);
+
+          (function (idx) {
+            btn.addEventListener("click", function () {
+              selectedCountryIdx = idx;
+              opponentIdx = (idx + 9) % COUNTRIES.length;
+              renderCountryGrid();
+            });
+          })(i);
+
+          grid.appendChild(btn);
+        }
+      }
+
+      function renderMultRibbon() {
+        var ribbon = document.getElementById("multRibbon");
+        var track = getTrack();
+        ribbon.innerHTML = "";
+
+        for (var i = 0; i < track.length; i++) {
+          var item = document.createElement("div");
+          item.className = "mult-step-item" + (inRound && goalStep === i ? " active" : "");
+
+          var dot = document.createElement("div");
+          dot.className = "mult-dot";
+
+          var txt = document.createElement("div");
+          txt.textContent = i === 0 ? "X0" : "X" + track[i];
+
+          item.appendChild(dot);
+          item.appendChild(txt);
+          ribbon.appendChild(item);
+        }
+      }
+
+      function syncPenaltyUI() {
+        var dKey = getDiffKey();
+        document.getElementById("topMiniBal").textContent = balance.toFixed(2);
+        document.getElementById("etbBalanceVal").textContent = balance.toFixed(2);
+        document.getElementById("diffLabelMain").textContent = "PENALTY-NATIONS-CUP." + dKey;
+        document.getElementById("betValMain").textContent = String(bet);
+        document.getElementById("lastWinMain").textContent = String(lastWin);
+
+        document.getElementById("myFlagEmoji").textContent = COUNTRIES[selectedCountryIdx].flag;
+        document.getElementById("oppFlagEmoji").textContent = COUNTRIES[opponentIdx].flag;
+
+        var coTxt = document.getElementById("cashoutActionTxt");
+        if (inRound && goalStep > 0) {
+          coTxt.textContent = "CASHOUT " + (bet * currentMult).toFixed(2);
+        } else {
+          coTxt.textContent = "CASHOUT";
+        }
+
+        var choices = document.querySelectorAll(".diff-choice-btn");
+        for (var i = 0; i < choices.length; i++) {
+          if (choices[i].getAttribute("data-diff") === dKey) {
+            choices[i].classList.add("selected");
+          } else {
+            choices[i].classList.remove("selected");
+          }
+        }
+
+        renderMultRibbon();
+      }
+
+      function changeBet(delta) {
+        if (inRound) return;
+        bet = Math.max(10, Math.min(1000, bet + delta));
+        syncPenaltyUI();
+      }
+
+      function changeDiff(delta) {
+        if (inRound) return;
+        diffIdx = (diffIdx + delta + DIFF_KEYS.length) % DIFF_KEYS.length;
+        syncPenaltyUI();
+      }
+
+      function shootPenalty(zoneIdx) {
+        var track = getTrack();
+        var dKey = getDiffKey();
+
+        var ballBtn = document.getElementById("centerBallBtn");
+        ballBtn.classList.add("kick-anim");
+        setTimeout(function () {
+          ballBtn.classList.remove("kick-anim");
+        }, 200);
+
+        if (!inRound) {
+          if (bet > balance) {
+            lastWin = 0;
+            syncPenaltyUI();
+            return;
+          }
+          balance = Number((balance - bet).toFixed(2));
+          inRound = true;
+          goalStep = 0;
+          currentMult = 1.0;
+        }
+
+        var saveChance = dKey === "EASY" ? 0.22 : dKey === "MEDIUM" ? 0.36 : 0.50;
+        var keeperZone = Math.floor(Math.random() * 5);
+
+        if (keeperZone === zoneIdx || Math.random() < saveChance) {
+          inRound = false;
+          goalStep = 0;
+          currentMult = 1.0;
+          lastWin = 0;
+          syncPenaltyUI();
+          return;
+        }
+
+        goalStep = Math.min(track.length - 1, goalStep + 1);
+        currentMult = track[goalStep];
+
+        if (goalStep >= track.length - 1) {
+          var winAmt = Number((bet * currentMult).toFixed(2));
+          balance = Number((balance + winAmt).toFixed(2));
+          lastWin = winAmt;
+          inRound = false;
+          goalStep = 0;
+          currentMult = 1.0;
+        }
+
+        syncPenaltyUI();
+      }
+
+      function cashoutPenalty() {
+        if (!inRound || goalStep <= 0) return;
+        var winVal = Number((bet * currentMult).toFixed(2));
+        balance = Number((balance + winVal).toFixed(2));
+        lastWin = winVal;
+        inRound = false;
+        goalStep = 0;
+        currentMult = 1.0;
+        syncPenaltyUI();
+      }
+
+      document.getElementById("confirmCountryBtn").addEventListener("click", function () {
+        document.getElementById("countryModal").classList.add("hidden");
+        syncPenaltyUI();
+      });
+
+      document.getElementById("openCountryBtn").addEventListener("click", function () {
+        renderCountryGrid();
+        document.getElementById("countryModal").classList.remove("hidden");
+      });
+
+      document.getElementById("vsFlagsBtn").addEventListener("click", function () {
+        renderCountryGrid();
+        document.getElementById("countryModal").classList.remove("hidden");
+      });
+
+      document.getElementById("betUpBtn").addEventListener("click", function () { changeBet(10); });
+      document.getElementById("betDownBtn").addEventListener("click", function () { changeBet(-10); });
+      document.getElementById("diffUpBtn").addEventListener("click", function () { changeDiff(1); });
+      document.getElementById("diffDownBtn").addEventListener("click", function () { changeDiff(-1); });
+
+      document.getElementById("diffLabelMain").addEventListener("click", function () {
+        document.getElementById("diffPopover").classList.toggle("open");
+      });
+
+      var diffChoiceBtns = document.querySelectorAll(".diff-choice-btn");
+      for (var i = 0; i < diffChoiceBtns.length; i++) {
+        (function (btn) {
+          btn.addEventListener("click", function () {
+            if (!inRound) {
+              var chosen = btn.getAttribute("data-diff");
+              var idx = DIFF_KEYS.indexOf(chosen);
+              if (idx !== -1) diffIdx = idx;
+            }
+            document.getElementById("diffPopover").classList.remove("open");
+            syncPenaltyUI();
+          });
+        })(diffChoiceBtns[i]);
+      }
+
+      var aimBtns = document.querySelectorAll(".aim-target-btn");
+      for (var j = 0; j < aimBtns.length; j++) {
+        (function (b) {
+          b.addEventListener("click", function () {
+            shootPenalty(parseInt(b.getAttribute("data-zone"), 10) || 0);
+          });
+        })(aimBtns[j]);
+      }
+
+      document.getElementById("centerBallBtn").addEventListener("click", function () {
+        shootPenalty(Math.floor(Math.random() * 5));
+      });
+
+      document.getElementById("buyBonusBtn").addEventListener("click", function () {
+        if (!inRound) {
+          changeDiff(1);
+        }
+      });
+
+      document.getElementById("cashoutActionBtn").addEventListener("click", cashoutPenalty);
+
+      renderCountryGrid();
+      syncPenaltyUI();
+    })();
+  </script>
+</body>
+</html>
