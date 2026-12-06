@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FISH ROAD</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #071324;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .fish-shell {
+      width: 100%;
+      max-width: 450px;
+      min-height: 100vh;
+      background: #14171d;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid #2b2f38;
+      border-right: 1px solid #2b2f38;
+    }
+
+    /* Top Strip */
+    .top-strip {
+      background: #0b0e13;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1f242d;
+    }
+
+    .l-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid #4b5563;
+      background: #181b20;
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .top-bal-chip {
+      background: #181b20;
+      border: 1px solid #374151;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .top-bal-chip span.br {
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 0.65rem;
+      padding: 1px 5px;
+      border-radius: 999px;
+      margin-right: 4px;
+    }
+
+    /* Ocean Arena */
+    .ocean-stage {
+      position: relative;
+      height: 475px;
+      background: linear-gradient(180deg, #1665a8 0%, #2589d8 48%, #3aa3eb 100%);
+      overflow: hidden;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ocean-header {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .fish-logo-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1.02rem;
+      font-weight: 900;
+      line-height: 0.96;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .menu-circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.45);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .live-jackpot-row {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .live-meta {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #e0f2fe;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .live-dot {
+      color: #fb923c;
+      margin: 0 3px;
+    }
+
+    .jackpot-badge {
+      text-align: center;
+    }
+
+    .jp-x500 {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .jp-label {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #facc15;
+      text-shadow: 0 3px 0 #854d0e, 0 5px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .chest-icon {
+      font-size: 2.5rem;
+      margin-top: 2px;
+      filter: drop-shadow(0 0 12px rgba(253, 224, 71, 0.7));
+    }
+
+    /* Main Water Lane Area: Left player fish + Vertical Odd Columns with dashed dividers */
+    .water-lanes-container {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      z-index: 5;
+    }
+
+    .left-hero-col {
+      width: 96px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .clown-fish-unit {
+      position: relative;
+      width: 92px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: swimLeftRight 2.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes swimLeftRight {
+      0% { transform: translateX(-4px) translateY(2px); }
+      100% { transform: translateX(12px) translateY(-3px); }
+    }
+
+    .clown-body {
+      width: 72px;
+      height: 42px;
+      border-radius: 50% 45% 45% 50%;
+      background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+      border: 2px solid #1e293b;
+      position: relative;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .clown-stripe {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      width: 9px;
+      background: #ffffff;
+      border-left: 1px solid #0f172a;
+      border-right: 1px solid #0f172a;
+      border-radius: 4px;
+    }
+
+    .clown-stripe.s1 { left: 18px; }
+    .clown-stripe.s2 { right: 16px; }
+
+    .clown-tail {
+      position: absolute;
+      left: -15px;
+      top: 8px;
+      width: 18px;
+      height: 26px;
+      background: #f97316;
+      border: 2px solid #1e293b;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+
+    .clown-eye {
+      position: absolute;
+      top: 9px;
+      right: 8px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #0f172a;
+    }
+
+    .clown-eye::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #0f172a;
+    }
+
+    /* Horizontal scroll of VERTICAL odd columns separated by top-to-bottom dotted lines */
+    .vertical-odds-scroller {
+      flex: 1;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.45) transparent;
+    }
+
+    .vertical-odd-col {
+      min-width: 112px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px 10px;
+      border-right: 2px dashed rgba(255, 255, 255, 0.55);
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .vertical-odd-col:last-child {
+      border-right: none;
+    }
+
+    .vertical-odd-col.active-col {
+      background: rgba(250, 204, 21, 0.16);
+    }
+
+    .vertical-odd-col.cleared-col {
+      background: rgba(34, 197, 94, 0.14);
+    }
+
+    .col-odd-header {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      background: rgba(15, 23, 42, 0.35);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .vertical-odd-col.active-col .col-odd-header {
+      background: #facc15;
+      color: #0f172a;
+      text-shadow: none;
+    }
+
+    /* Left-facing fish inside each vertical odd column */
+    .lane-fish-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      animation: colFishBob 1.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes colFishBob {
+      0% { transform: translateY(-4px); }
+      100% { transform: translateY(5px); }
+    }
+
+    /* Face LEFT toward the player fish */
+    .fish-facing-left {
+      font-size: 2.35rem;
+      line-height: 1;
+      display: inline-block;
+      transform: scaleX(1);
+    }
+
+    .fish-facing-left.flip-left {
+      transform: scaleX(-1);
+    }
+
+    .col-step-num {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #e0f2fe;
+      background: rgba(15, 23, 42, 0.3);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    /* Bottom Deck */
+    .bottom-deck {
+      background: #14171d;
+      padding: 10px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .top-deck-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .deck-box {
+      background: #21252e;
+      border: 1px solid #2e3440;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .deck-lbl {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.4px;
+    }
+
+    .deck-val {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .cashout-box {
+      background: #21252e;
+      border: 1px solid #2e3440;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #94a3b8;
+      font-size: 0.82rem;
+      font-weight: 900;
+      text-align: center;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+
+    .cashout-box.active {
+      background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+      color: #111827;
+      border-color: #fef08a;
+    }
+
+    .main-ctrl-panel {
+      background: #21252e;
+      border: 1px solid #2e3440;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .side-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .side-meta.right {
+      align-items: flex-end;
+    }
+
+    .arrow-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .arrow-btn {
+      width: 26px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #374151;
+      background: #2b303c;
+      color: #cbd5e1;
+      font-size: 0.68rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .green-play-btn {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 3px solid #86efac;
+      background: radial-gradient(circle at 35% 30%, #4ade80, #16a34a);
+      color: #ffffff;
+      font-size: 1.45rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(34, 197, 94, 0.45);
+    }
+
+    .last-win-txt {
+      text-align: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="fish-shell">
+    <header class="top-strip">
+      <div class="l-circle">L</div>
+      <div class="top-bal-chip"><span class="br">Br</span> <span id="topMiniBal">0.00</span></div>
+    </header>
+
+    <section class="ocean-stage">
+      <div>
+        <div class="ocean-header">
+          <div class="fish-logo-box">
+            <span>🐠</span>
+            <span>FISH<br />ROAD</span>
+          </div>
+          <button type="button" class="menu-circle-btn" id="fishMenuBtn" title="Menu">☰</button>
+        </div>
+
+        <div class="live-jackpot-row">
+          <div class="live-meta">Live wins <span class="live-dot">●</span> Online: 1</div>
+          <div class="jackpot-badge">
+            <div class="jp-x500">x500</div>
+            <div class="jp-label">JACKPOT</div>
+            <div class="chest-icon">🧰</div>
+          </div>
+          <div style="width: 56px;"></div>
+        </div>
+      </div>
+
+      <div class="water-lanes-container">
+        <!-- Left Clownfish facing right -->
+        <div class="left-hero-col">
+          <div class="clown-fish-unit" id="clownFish">
+            <div class="clown-body">
+              <div class="clown-tail"></div>
+              <div class="clown-stripe s1"></div>
+              <div class="clown-stripe s2"></div>
+              <div class="clown-eye"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vertical odd columns with dotted separators and different left-facing fish per odd -->
+        <div class="vertical-odds-scroller" id="verticalOddsScroller"></div>
+      </div>
+    </section>
+
+    <section class="bottom-deck">
+      <div class="top-deck-row">
+        <div class="deck-box">
+          <span class="deck-lbl">BALANCE</span>
+          <span class="deck-val" id="balanceMain">0.00</span>
+        </div>
+        <button type="button" class="cashout-box" id="cashoutBtn">CASHOUT<br /><span id="cashoutSub">-</span></button>
+      </div>
+
+      <div class="main-ctrl-panel">
+        <div class="ctrl-grid">
+          <div class="side-meta">
+            <span class="deck-lbl">BET</span>
+            <span class="deck-val" id="betMain">2</span>
+          </div>
+
+          <div class="arrow-col">
+            <button type="button" class="arrow-btn" id="betUpBtn">^</button>
+            <button type="button" class="arrow-btn" id="betDownBtn">v</button>
+          </div>
+
+          <button type="button" class="green-play-btn" id="playStepBtn">▶</button>
+
+          <div class="arrow-col">
+            <button type="button" class="arrow-btn" id="diffUpBtn">^</button>
+            <button type="button" class="arrow-btn" id="diffDownBtn">v</button>
+          </div>
+
+          <div class="side-meta right">
+            <span class="deck-lbl">DIFFICULTY</span>
+            <span class="deck-val" id="diffMain">EASY</span>
+          </div>
+        </div>
+
+        <div class="last-win-txt">LAST WIN: <span id="lastWinMain">-</span></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var balance = 0.0;
+      var bet = 2;
+      var inRound = false;
+      var stepIdx = -1;
+      var currentOdd = 1.01;
+      var lastWin = "-";
+
+      var DIFFS = ["EASY", "MEDIUM", "HARD", "HARDCORE"];
+      var diffIdx = 0;
+
+      // Distinct fish variety & flip orientation per step (facing left toward player fish)
+      var FISH_VARIETY = [
+        { emoji: "\uD83D\uDC1F", flip: false },
+        { emoji: "\uD83D\uDC20", flip: false },
+        { emoji: "\uD83D\uDC21", flip: false },
+        { emoji: "\uD83E\uDD88", flip: false },
+        { emoji: "\uD83D\uDC19", flip: false },
+        { emoji: "\uD83E\uDD80", flip: false },
+        { emoji: "\uD83E\uDD9E", flip: false },
+        { emoji: "\uD83D\uDC0B", flip: false }
+      ];
+
+      var FISH_ODDS = {
+        EASY: ["x1.01", "x1.18", "x1.42", "x1.72", "x2.25", "x3.10", "x4.80", "x9.50"],
+        MEDIUM: ["x1.15", "x1.50", "x2.05", "x2.90", "x4.40", "x7.20", "x14.50", "x35.00"],
+        HARD: ["x1.40", "x2.20", "x3.60", "x6.20", "x12.00", "x28.00", "x75.00", "x100.00"],
+        HARDCORE: ["x1.85", "x3.80", "x8.50", "x22.00", "x45.00", "x68.00", "x85.00", "x100.00"]
+      };
+
+      function parseOddNum(str) {
+        var num = parseFloat(String(str).replace(/[^0-9.]/g, ""));
+        return isNaN(num) ? 1.0 : num;
+      }
+
+      function getDiffName() {
+        return DIFFS[diffIdx];
+      }
+
+      function getOddsList() {
+        return FISH_ODDS[getDiffName()] || FISH_ODDS.EASY;
+      }
+
+      function renderVerticalOddColumns() {
+        var scroller = document.getElementById("verticalOddsScroller");
+        if (!scroller) return;
+        var list = getOddsList();
+        scroller.innerHTML = "";
+
+        for (var i = 0; i < list.length; i++) {
+          var col = document.createElement("div");
+          col.className = "vertical-odd-col";
+          if (inRound && i < stepIdx) col.classList.add("cleared-col");
+          else if (inRound && i === stepIdx) col.classList.add("active-col");
+
+          var oddHdr = document.createElement("div");
+          oddHdr.className = "col-odd-header";
+          oddHdr.textContent = list[i];
+
+          var fishBox = document.createElement("div");
+          fishBox.className = "lane-fish-box";
+          fishBox.style.animationDelay = (i * 0.25) + "s";
+
+          var v = FISH_VARIETY[i % FISH_VARIETY.length];
+          var fishEl = document.createElement("span");
+          fishEl.className = "fish-facing-left" + (v.flip ? " flip-left" : "");
+          fishEl.textContent = v.emoji;
+
+          var stepBadge = document.createElement("span");
+          stepBadge.className = "col-step-num";
+          stepBadge.textContent = "#" + (i + 1);
+
+          fishBox.appendChild(fishEl);
+          fishBox.appendChild(stepBadge);
+
+          col.appendChild(oddHdr);
+          col.appendChild(fishBox);
+          scroller.appendChild(col);
+        }
+      }
+      function syncFishUI() {
+        document.getElementById("topMiniBal").textContent = balance.toFixed(2);
+        document.getElementById("balanceMain").textContent = balance.toFixed(2);
+        document.getElementById("betMain").textContent = String(bet);
+        document.getElementById("diffMain").textContent = getDiffName();
+        document.getElementById("lastWinMain").textContent = lastWin;
+
+        renderVerticalOddColumns();
+
+        var coBtn = document.getElementById("cashoutBtn");
+        var coSub = document.getElementById("cashoutSub");
+        if (inRound && stepIdx >= 0) {
+          coBtn.classList.add("active");
+          coSub.textContent = (bet * currentOdd).toFixed(2) + " ETB";
+        } else {
+          coBtn.classList.remove("active");
+          coSub.textContent = "-";
+        }
+      }
+
+      function changeBet(delta) {
+        if (inRound) return;
+        bet = Math.max(2, Math.min(500, bet + delta));
+        syncFishUI();
+      }
+
+      function changeDiff(delta) {
+        if (inRound) return;
+        diffIdx = (diffIdx + delta + DIFFS.length) % DIFFS.length;
+        syncFishUI();
+      }
+
+      function onPlayOrStep() {
+        var list = getOddsList();
+        var diff = getDiffName();
+
+        if (!inRound) {
+          if (bet > balance) {
+            lastWin = "0.00";
+            syncFishUI();
+            return;
+          }
+          balance = Number((balance - bet).toFixed(2));
+          inRound = true;
+          stepIdx = 0;
+          currentOdd = parseOddNum(list[0]);
+          syncFishUI();
+          return;
+        }
+
+        var biteChance = diff === "EASY" ? 0.16 : diff === "MEDIUM" ? 0.28 : diff === "HARD" ? 0.38 : 0.48;
+        if (Math.random() < biteChance) {
+          inRound = false;
+          stepIdx = -1;
+          lastWin = "0.00";
+          syncFishUI();
+          return;
+        }
+
+        stepIdx += 1;
+        if (stepIdx < list.length) {
+          currentOdd = parseOddNum(list[stepIdx]);
+          syncFishUI();
+        } else {
+          currentOdd = parseOddNum(list[list.length - 1]);
+          var payout = Number((bet * currentOdd).toFixed(2));
+          balance = Number((balance + payout).toFixed(2));
+          lastWin = payout.toFixed(2);
+          inRound = false;
+          stepIdx = -1;
+          syncFishUI();
+        }
+      }
+
+      function onCashout() {
+        if (!inRound || stepIdx < 0) return;
+        var winVal = Number((bet * currentOdd).toFixed(2));
+        balance = Number((balance + winVal).toFixed(2));
+        lastWin = winVal.toFixed(2);
+        inRound = false;
+        stepIdx = -1;
+        syncFishUI();
+      }
+
+      document.getElementById("betUpBtn").addEventListener("click", function () { changeBet(2); });
+      document.getElementById("betDownBtn").addEventListener("click", function () { changeBet(-2); });
+      document.getElementById("diffUpBtn").addEventListener("click", function () { changeDiff(1); });
+      document.getElementById("diffDownBtn").addEventListener("click", function () { changeDiff(-1); });
+      document.getElementById("playStepBtn").addEventListener("click", onPlayOrStep);
+      document.getElementById("cashoutBtn").addEventListener("click", onCashout);
+      document.getElementById("fishMenuBtn").addEventListener("click", function () {
+        syncFishUI();
+      });
+
+      syncFishUI();
+    })();
+  </script>
+</body>
+</html>
