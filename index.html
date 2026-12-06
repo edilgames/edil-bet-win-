@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ዕድል ቢት (EDIL BIT) - Official Betting Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Orbitron:wght@800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- TOP HEADER WITH ROYAL BLUE 3D LOGO -->
+    <header class="top-header">
+        <div class="pro-logo-container" onclick="switchTab('games')">
+            <div class="pro-logo-icon">
+                <svg viewBox="0 0 80 80" width="44" height="44">
+                    <defs>
+                        <linearGradient id="shieldBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#0b2568"/>
+                            <stop offset="50%" stop-color="#0d47a1"/>
+                            <stop offset="100%" stop-color="#061538"/>
+                        </linearGradient>
+                        <linearGradient id="blueBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#64b5f6"/>
+                            <stop offset="50%" stop-color="#2979ff"/>
+                            <stop offset="100%" stop-color="#00e5ff"/>
+                        </linearGradient>
+                        <linearGradient id="crownGold" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#fff3b0"/>
+                            <stop offset="50%" stop-color="#ffb703"/>
+                            <stop offset="100%" stop-color="#fb8500"/>
+                        </linearGradient>
+                        <linearGradient id="skyGem" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#80d8ff"/>
+                            <stop offset="100%" stop-color="#1565c0"/>
+                        </linearGradient>
+                    </defs>
+                    <polygon points="40,4 74,22 74,58 40,76 6,58 6,22" fill="url(#shieldBg)" stroke="url(#blueBorder)" stroke-width="4"/>
+                    <polygon points="22,26 28,14 40,22 52,14 58,26" fill="url(#crownGold)" stroke="#061538" stroke-width="1.5"/>
+                    <circle cx="28" cy="13" r="2.5" fill="#00e5ff"/>
+                    <circle cx="40" cy="19" r="2.5" fill="#40c4ff"/>
+                    <circle cx="52" cy="13" r="2.5" fill="#82b1ff"/>
+                    <polygon points="40,27 56,44 40,63 24,44" fill="url(#skyGem)" stroke="#ffffff" stroke-width="1.5"/>
+                    <text x="40" y="49" font-family="Orbitron, sans-serif" font-size="13" font-weight="900" fill="#ffffff" text-anchor="middle" stroke="#061538" stroke-width="2" paint-order="stroke">EB</text>
+                </svg>
+            </div>
+            <div class="pro-logo-words">
+                <div class="word-row">
+                    <span class="l-lucky">ዕድል</span><span class="l-bit">ቢት</span>
+                </div>
+                <span class="logo-tagline">EDIL BIT • VIP BETTING</span>
+            </div>
+        </div>
+
+        <!-- Logged Out Header Controls -->
+        <div class="header-actions" id="loggedOutHeader">
+            <button type="button" class="btn-login" onclick="openAuthModal('login')">LOGIN</button>
+            <button type="button" class="btn-register" onclick="openAuthModal('register')">REGISTER</button>
+        </div>
+
+        <!-- Logged In Header Controls -->
+        <div class="header-actions hidden" id="loggedInHeader">
+            <div class="wallet-box" onclick="openDepositModal('deposit')">
+                <i class="fa-solid fa-wallet"></i>
+                <span id="headerBalance">0</span>
+            </div>
+            <button type="button" class="btn-deposit" onclick="openDepositModal('deposit')">DEPOSIT</button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="main-container">
+
+        <!-- ==================== GAMES VIEW (HOME) ==================== -->
+        <section id="view-games" class="page-view active">
+            <div class="banner-slider">
+                <div class="slides-wrapper" id="bannerSlides">
+                    <div class="slide"><canvas id="bannerCanvas0" width="800" height="310"></canvas></div>
+                    <div class="slide"><canvas id="bannerCanvas1" width="800" height="310"></canvas></div>
+                    <div class="slide"><canvas id="bannerCanvas2" width="800" height="310"></canvas></div>
+                    <div class="slide"><canvas id="bannerCanvas3" width="800" height="310"></canvas></div>
+                </div>
+                <div class="banner-dots" id="bannerDots">
+                    <span class="dot active" onclick="goToSlide(0)"></span>
+                    <span class="dot" onclick="goToSlide(1)"></span>
+                    <span class="dot" onclick="goToSlide(2)"></span>
+                    <span class="dot" onclick="goToSlide(3)"></span>
+                </div>
+            </div>
+
+            <div class="quick-games-bar" id="quickGamesBar"></div>
+
+            <div class="filter-row">
+                <div class="provider-select-wrapper">
+                    <select id="providerSelect" onchange="filterGames()">
+                        <option value="ALL">All Providers</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down select-arrow"></i>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="gameSearchInput" placeholder="Search games" oninput="filterGames()">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h3>FEATURED GAMES</h3>
+                <div class="section-controls">
+                    <span class="badge-count">12 LIVE</span>
+                </div>
+            </div>
+
+            <div class="games-grid" id="activeGamesGrid"></div>
+
+            <div class="section-header" style="margin-top: 26px;">
+                <h3>UPCOMING GAMES</h3>
+                <div class="section-controls">
+                    <span class="badge-soon">30 COMING SOON</span>
+                </div>
+            </div>
+
+            <div class="games-grid" id="comingSoonGrid"></div>
+        </section>
+
+        <!-- ==================== INVITE VIEW ==================== -->
+        <section id="view-invite" class="page-view">
+            <div class="subpage-header">
+                <button type="button" class="back-btn" onclick="switchTab('games')"><i class="fa-solid fa-chevron-left"></i></button>
+                <h2>Invite Friends</h2>
+            </div>
+            <div class="invite-card">
+                <div class="invite-icon"><i class="fa-solid fa-users"></i></div>
+                <h3>Invite & Earn Commission</h3>
+                <p>ጓደኞችዎን ይጋብዙ፤ ሲመዘገቡና ሲጫወቱ በየቀኑ ቦነስ ያግኙ!</p>
+                <div class="referral-box">
+                    <input type="text" id="referralLinkInput" readonly value="https://edilbit.com/ref/EB88291">
+                    <button type="button" onclick="copyReferralLink()"><i class="fa-regular fa-copy"></i> ቅዳ</button>
+                </div>
+                <div class="invite-stats">
+                    <div class="stat-item">
+                        <span class="stat-val" id="invitedCount">0</span>
+                        <span class="stat-lbl">የተጋበዙ ሰዎች</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-val" id="inviteEarnings">0.00 ETB</span>
+                        <span class="stat-lbl">ጠቅላላ ገቢ</span>
+                    </div>
+                </div>
+                <button type="button" class="primary-emerald-btn" onclick="shareInvite()">
+                    <i class="fa-solid fa-share-nodes"></i> ሊንኩን አጋራ (Share)
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== TOURNEYS VIEW ==================== -->
+        <section id="view-tourneys" class="page-view">
+            <div class="subpage-header">
+                <button type="button" class="back-btn" onclick="switchTab('games')"><i class="fa-solid fa-chevron-left"></i></button>
+                <h2>Tournament</h2>
+            </div>
+            <div class="empty-tourney-box">
+                <div class="laurel-badge">
+                    <i class="fa-solid fa-award"></i>
+                    <span>1<sup>st</sup></span>
+                </div>
+                <h3>No tournament right now</h3>
+                <p>The next one will show up here as soon as it's scheduled.</p>
+            </div>
+        </section>
+
+        <!-- ==================== PROMOTION VIEW ==================== -->
+        <section id="view-promotion" class="page-view">
+            <div class="promo-modal-style">
+                <div class="promo-top-bar">
+                    <h2>Promotions</h2>
+                    <button type="button" class="close-circle-btn" onclick="switchTab('games')"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <div class="gift-hero">
+                    <div class="gift-box-3d">🎁</div>
+                    <h3>Promotions</h3>
+                </div>
+
+                <div class="promo-code-card" onclick="togglePromoInput()">
+                    <div class="promo-code-left">
+                        <div class="ticket-icon"><i class="fa-solid fa-ticket"></i></div>
+                        <div>
+                            <h4>Have a promo code?</h4>
+                            <p>Redeem it to unlock a bonus.</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </div>
+
+                <div id="promoInputArea" class="promo-input-box hidden">
+                    <input type="text" id="promoCodeField" placeholder="Enter promo code (e.g. EDIL25)">
+                    <button type="button" onclick="redeemPromoCode()">Apply</button>
+                </div>
+
+                <div class="reg-bonus-card" onclick="openAuthModal('register')">
+                    <div class="reg-bonus-banner">
+                        <span class="reg-pill">REGISTRATION BONUS</span>
+                        <h2>NEW HERE?</h2>
+                        <p class="enjoy-txt">ENJOY</p>
+                        <div class="etb-glow">25 ETB</div>
+                        <p class="on-us-txt">ON US!</p>
+                        <small>Your ዕድል ቢት adventure starts here.</small>
+                    </div>
+                    <div class="reg-bonus-footer">
+                        <div>
+                            <h4>Registration Bonus</h4>
+                            <p>New Here? Enjoy 25 ETB on us!</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PROFILE VIEW ==================== -->
+        <section id="view-profile" class="page-view">
+            <div class="subpage-header">
+                <button type="button" class="back-btn" onclick="switchTab('games')"><i class="fa-solid fa-chevron-left"></i></button>
+                <h2>Profile</h2>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="profile-details">
+                    <h3 id="profileUserName">Guest User</h3>
+                    <p id="profileUserPhone">+251 9XXXXXXXX</p>
+                    <span class="verified-badge"><i class="fa-solid fa-circle-check"></i> Verified Account</span>
+                </div>
+            </div>
+
+            <div class="balance-overview-card">
+                <span class="bal-label">Available Balance</span>
+                <h2 class="bal-amount"><span id="profileBalance">0.00</span> ETB</h2>
+            </div>
+
+            <div class="profile-menu-list">
+                <div class="profile-menu-item" onclick="showToast('Transaction history is up to date')">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Transaction History</span>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </div>
+                <div class="profile-menu-item" onclick="switchTab('invite')">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Invite Friends</span>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </div>
+                <div class="profile-menu-item logout-item" onclick="logoutUser()">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </div>
+            </div>
+
+            <div class="profile-bottom-actions">
+                <button type="button" class="btn-prof-deposit" onclick="openDepositModal('deposit')">
+                    <i class="fa-solid fa-arrow-down"></i> Deposit
+                </button>
+                <button type="button" class="btn-prof-withdraw" onclick="openDepositModal('withdraw')">
+                    <i class="fa-solid fa-arrow-up"></i> Withdraw
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <nav class="bottom-nav">
+        <button type="button" class="nav-item" id="nav-invite" onclick="switchTab('invite')">
+            <i class="fa-solid fa-link"></i>
+            <span>Invite</span>
+        </button>
+        <button type="button" class="nav-item active" id="nav-games" onclick="switchTab('games')">
+            <i class="fa-solid fa-ticket"></i>
+            <span>Games</span>
+        </button>
+        <button type="button" class="nav-item" id="nav-tourneys" onclick="switchTab('tourneys')">
+            <i class="fa-solid fa-trophy"></i>
+            <span>Tourneys</span>
+        </button>
+        <button type="button" class="nav-item" id="nav-promotion" onclick="switchTab('promotion')">
+            <i class="fa-solid fa-gift"></i>
+            <span>Promotion</span>
+        </button>
+        <button type="button" class="nav-item" id="nav-profile" onclick="handleProfileNav()">
+            <i class="fa-solid fa-right-to-bracket" id="navProfileIcon"></i>
+            <span id="navProfileText">Login</span>
+        </button>
+    </nav>
+
+    <!-- ==================== AUTH MODAL (REGISTER / LOGIN) ==================== -->
+    <div class="modal-overlay hidden" id="authModal">
+        <div class="bottom-sheet auth-sheet">
+            <div class="sheet-handle"></div>
+            <button type="button" class="close-circle-btn top-right" onclick="closeAuthModal()"><i class="fa-solid fa-xmark"></i></button>
+
+            <div class="auth-logo">
+                <div class="pro-logo-words" style="text-align:center;">
+                    <div class="word-row" style="justify-content:center;">
+                        <span class="l-lucky">ዕድል</span><span class="l-bit">ቢት</span>
+                    </div>
+                </div>
+            </div>
+
+            <form id="registerForm" onsubmit="handleRegister(event)">
+                <div class="step-row">
+                    <div class="step-bar"><div class="step-fill"></div></div>
+                    <span class="step-txt">ደረጃ 1 ከ 2</span>
+                </div>
+                <h2 class="auth-title">Create an account</h2>
+                <p class="auth-subtitle">ቁጥርዎን ለማረጋገጥ በቴሌግራም ኮድ እንልክልዎታለን::</p>
+
+                <div class="input-group">
+                    <label>ሙሉ ስም</label>
+                    <div class="input-field">
+                        <input type="text" id="regName" placeholder="ስምዎን ያስገቡ" required>
+                        <i class="fa-regular fa-user"></i>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>ስልክ ቁጥር</label>
+                    <div class="input-field">
+                        <input type="tel" id="regPhone" placeholder="09XXXXXXXX" pattern="[0-9]{10}" required>
+                        <i class="fa-solid fa-phone"></i>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>የይለፍ ቃል</label>
+                    <div class="input-field">
+                        <input type="password" id="regPass" placeholder="ቢያንስ 4 ፊደላት" minlength="4" required>
+                        <i class="fa-regular fa-eye" onclick="togglePass('regPass')"></i>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>የይለፍ ቃል ያረጋግጡ</label>
+                    <div class="input-field">
+                        <input type="password" id="regPassConfirm" placeholder="የይለፍ ቃልዎን ይድገሙ" minlength="4" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="primary-emerald-btn">Register</button>
+
+                <p class="auth-switch">አካውንት አለዎት? <span onclick="switchAuthMode('login')">Login</span></p>
+            </form>
+
+            <form id="loginForm" class="hidden" onsubmit="handleLogin(event)">
+                <h2 class="auth-title">Welcome Back</h2>
+                <p class="auth-subtitle">ወደ ዕድል ቢት አካውንትዎ ይግቡ</p>
+
+                <div class="input-group">
+                    <label>ስልክ ቁጥር</label>
+                    <div class="input-field">
+                        <input type="tel" id="loginPhone" placeholder="09XXXXXXXX" required>
+                        <i class="fa-solid fa-phone"></i>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>የይለፍ ቃል</label>
+                    <div class="input-field">
+                        <input type="password" id="loginPass" placeholder="የይለፍ ቃል ያስገቡ" required>
+                        <i class="fa-regular fa-eye" onclick="togglePass('loginPass')"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="primary-emerald-btn">Login</button>
+
+                <p class="auth-switch">አዲስ ነዎት? <span onclick="switchAuthMode('register')">Register</span></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== DEPOSIT & WITHDRAW MODAL ==================== -->
+    <div class="modal-overlay hidden" id="depositModal">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
+
+            <!-- STEP 1: AMOUNT SELECTION ONLY -->
+            <div id="depositStep1">
+                <div class="tx-step-stack">
+                    <div class="modal-header-row">
+                        <h2 id="depModalTitle">Deposit</h2>
+                        <button type="button" class="close-circle-btn" onclick="closeDepositModal()"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+
+                    <div class="tab-switcher">
+                        <button type="button" class="tab-btn active" id="tabDepositBtn" onclick="setDwTab('deposit')">Deposit</button>
+                        <button type="button" class="tab-btn" id="tabWithdrawBtn" onclick="setDwTab('withdraw')">Withdraw</button>
+                    </div>
+
+                    <div class="lang-pill-row">
+                        <span class="lang-badge">EN</span>
+                    </div>
+
+                    <div class="provider-single-box">
+                        <div class="telebirr-card active">
+                            <img src="telebirr.jpg" alt="Telebirr" class="telebirr-img">
+                        </div>
+                    </div>
+
+                    <!-- DEPOSIT PANEL (AMOUNT + PRESETS + NEXT BUTTON ONLY) -->
+                    <div id="depositPanel" class="tx-step-stack">
+                        <div class="form-group">
+                            <label class="field-label" for="depositAmountInput">መጠን (ብር) - Minimum 500 ETB</label>
+                            <div class="amount-input-box">
+                                <span class="etb-prefix">ETB</span>
+                                <input type="number" id="depositAmountInput" placeholder="500.00" min="500" value="500">
+                            </div>
+                        </div>
+
+                        <div class="preset-amounts-grid">
+                            <button type="button" class="amt-btn active" onclick="selectAmount(500, this)">500</button>
+                            <button type="button" class="amt-btn" onclick="selectAmount(1000, this)">1,000</button>
+                            <button type="button" class="amt-btn" onclick="selectAmount(1500, this)">1,500</button>
+                            <button type="button" class="amt-btn" onclick="selectAmount(2000, this)">2,000</button>
+                            <button type="button" class="amt-btn" onclick="selectAmount(3000, this)">3,000</button>
+                        </div>
+
+                        <button type="button" class="primary-emerald-btn" onclick="proceedToTransfer()">ገንዘብ ማስገባት</button>
+                    </div>
+
+                    <!-- WITHDRAW PANEL -->
+                    <div id="withdrawPanel" class="tx-step-stack hidden">
+                        <div class="form-group">
+                            <label class="field-label" for="withdrawAmountInput">የሚወጣ መጠን (ብር) - Minimum 500 ETB</label>
+                            <div class="amount-input-box">
+                                <span class="etb-prefix">ETB</span>
+                                <input type="number" id="withdrawAmountInput" placeholder="500.00" min="500">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="field-label" for="withdrawPhoneInput">የእርስዎ Telebirr ስልክ ቁጥር</label>
+                            <div class="input-field">
+                                <input type="tel" id="withdrawPhoneInput" placeholder="09XXXXXXXX">
+                            </div>
+                        </div>
+
+                        <button type="button" class="primary-emerald-btn" onclick="submitWithdraw()">Withdraw</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: COMPLETE TRANSFER (MAIN TRANSACTION INPUT HERE) -->
+            <div id="depositStep2" class="hidden">
+                <div class="tx-step-stack">
+                    <div class="modal-header-row">
+                        <h2>Complete Transfer</h2>
+                        <button type="button" class="close-circle-btn" onclick="closeDepositModal()"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+
+                    <div class="transfer-amount-banner">
+                        <span id="confirmAmountDisplay">500</span>
+                        <small>ETB</small>
+                    </div>
+
+                    <div class="agent-details-card">
+                        <p class="agent-instruction">ወደዚህ TELEBIRR አካውንት ያስተላልፉ</p>
+                        <div class="agent-phone-row">
+                            <span id="agentPhoneNumber">0997791266</span>
+                            <button type="button" class="copy-btn" onclick="copyAgentPhone()">ቅዳ</button>
+                        </div>
+                        <div class="agent-divider"></div>
+                        <p class="agent-name-lbl">የአካውንት ባለቤት</p>
+                        <h4 class="agent-name-val">ሙሀመድ አብዱልከሪም</h4>
+                    </div>
+
+                    <div class="warning-box">
+                        አስፈላጊ: በትክክል <span id="warnAmountDisplay">500</span> ብር ማስተላለፍዎን ያረጋግጡ:: የማይመሳሰሉ መጠኖች ሊረጋገጡ አይችሉም::
+                    </div>
+
+                    <div class="form-group">
+                        <label class="field-label" for="transactionRefInput">የ መለያ ቁጥር ወይም የላኩበትን የማረጋገጫ ሜሴጅ</label>
+                        <textarea id="transactionRefInput" class="sms-textarea" rows="5" placeholder="የግብይት ማጣቀሻውን ወይም ሙሉ መልእክቱን ይለጥፉ"></textarea>
+                    </div>
+
+                    <p class="helper-note">ማጣቀሻውን ብቻ ወይም ሙሉ ማረጋገጫ ጽሑፉን ይለጥፉ:: ለማረጋገጫ የሚላከው የተገኘው ማጣቀሻ ብቻ ነው::</p>
+
+                    <button type="button" class="primary-emerald-btn confirm-deposit-btn" onclick="confirmFinalDeposit()">ገንዘብ ማስገባትን ያረጋግጡ</button>
+                </div>
+            </div>
+
+            <!-- STEP 3: PENDING AGENT CONFIRMATION -->
+            <div id="pendingConfirmationStep" class="hidden">
+                <div class="tx-step-stack">
+                    <div class="modal-header-row">
+                        <h2>Transaction Pending</h2>
+                        <button type="button" class="close-circle-btn" onclick="closeDepositModal()"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+
+                    <div class="pending-box">
+                        <div class="spinner-ring">
+                            <i class="fa-solid fa-hourglass-half"></i>
+                        </div>
+                        <h3 id="pendingTitle">Please wait until the agent confirms your transaction.</h3>
+                        <p id="pendingSubtext">Your request has been received and is waiting for agent verification. Your balance will be updated once confirmed.</p>
+                        <div class="pending-summary">
+                            <div>
+                                <span>Transaction Type:</span>
+                                <strong id="pendingTypeVal">Deposit</strong>
+                            </div>
+                            <div>
+                                <span>Amount:</span>
+                                <strong id="pendingAmountVal">500 ETB</strong>
+                            </div>
+                            <div>
+                                <span>Status:</span>
+                                <strong class="status-pending-badge">Waiting Agent Confirm</strong>
+                            </div>
+                        </div>
+                        <button type="button" class="primary-emerald-btn" onclick="closeDepositModal()">OK</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
