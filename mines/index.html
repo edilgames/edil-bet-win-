@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mines</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #090d16;
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .mines-shell {
+      width: 100%;
+      max-width: 450px;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #101827 0%, #0b111e 100%);
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid #1e293b;
+      border-right: 1px solid #1e293b;
+      padding-bottom: 16px;
+    }
+
+    /* Top Header */
+    .mines-top {
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .mines-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .brand-ring {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 3px solid #38bdf8;
+      display: inline-block;
+    }
+
+    .top-right-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bal-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .br-tag {
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 0.65rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .icon-tap-btn {
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .icon-tap-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* 4x4 Grid */
+    .grid-wrap {
+      padding: 12px 14px 10px;
+    }
+
+    .mines-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+
+    .mine-tile {
+      aspect-ratio: 1 / 1;
+      background: linear-gradient(180deg, #253147 0%, #1b2436 100%);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.35);
+      user-select: none;
+    }
+
+    .mine-tile:hover:not(.revealed) {
+      border-color: #60a5fa;
+      transform: translateY(-1px);
+    }
+
+    .mine-tile:active:not(.revealed) {
+      transform: scale(0.96);
+    }
+
+    .mine-tile.revealed.gem {
+      background: linear-gradient(180deg, #065f46 0%, #064e3b 100%);
+      border-color: #34d399;
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.3);
+    }
+
+    .mine-tile.revealed.bomb {
+      background: linear-gradient(180deg, #991b1b 0%, #7f1d1d 100%);
+      border-color: #f87171;
+      box-shadow: 0 0 16px rgba(248, 113, 113, 0.45);
+    }
+
+    .mine-tile.dimmed {
+      opacity: 0.45;
+    }
+
+    /* Bottom Panel */
+    .bottom-panel {
+      padding: 4px 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .odds-strip {
+      background: #141d2e;
+      border: 1px solid #24324a;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .odd-cell {
+      padding: 4px 2px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .odd-cell.active-step {
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid #22c55e;
+    }
+
+    .odd-step-num {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .odd-mult-txt {
+    font-size: 0.8rem;
+      color: #e2e8f0;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    /* Bet Input + 2x / /2 */
+    .bet-row {
+      display: grid;
+      grid-template-columns: 1fr 78px;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .bet-input-box {
+      background: #141d2e;
+      border: 1px solid #24324a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bet-input-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      outline: none;
+    }
+
+    .mult-half-stack {
+      background: #141d2e;
+      border: 1px solid #24324a;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .half-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 6px 0;
+    }
+
+    .half-btn:first-child {
+      border-bottom: 1px solid #24324a;
+    }
+
+    .half-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+
+    /* Main Green Action Button */
+    .primary-action-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.35);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .primary-action-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .primary-action-btn:active {
+      transform: scale(0.99);
+    }
+
+    .primary-action-btn.cashout-mode {
+      background: linear-gradient(180deg, #eab308 0%, #ca8a04 100%);
+      color: #0f172a;
+      box-shadow: 0 6px 16px rgba(234, 179, 8, 0.35);
+    }
+
+    /* Mines Count Selector */
+    .mines-count-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 2px 0;
+      font-size: 0.82rem;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .mines-count-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mc-step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid #334155;
+      background: #1a253a;
+      color: #f8fafc;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mc-val {
+      min-width: 24px;
+      text-align: center;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    .status-note {
+      text-align: center;
+      font-size: 0.74rem;
+      color: #94a3b8;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="mines-shell">
+    <header class="mines-top">
+      <div class="mines-brand">
+        <span class="brand-ring"></span>
+        <span>Mines</span>
+        <button type="button" class="icon-tap-btn" id="soundToggleBtn" title="Sound">🔊</button>
+      </div>
+
+      <div class="top-right-status">
+        <div class="bal-pill">
+          <span id="balanceDisplay">0.00</span>
+          <span class="br-tag">Br</span>
+        </div>
+        <button type="button" class="icon-tap-btn" id="menuToggleBtn" title="Menu">☰</button>
+        <button type="button" class="icon-tap-btn" id="infoToggleBtn" title="Rules">💬</button>
+      </div>
+    </header>
+
+    <section class="grid-wrap">
+      <div class="mines-grid" id="minesGrid"></div>
+    </section>
+
+    <section class="bottom-panel">
+      <div class="odds-strip" id="oddsStrip"></div>
+
+      <div class="bet-row">
+        <div class="bet-input-box">
+          <span class="br-tag">Br</span>
+          <input type="number" id="betInput" value="4.00" min="1" step="1" />
+        </div>
+        <div class="mult-half-stack">
+          <button type="button" class="half-btn" id="doubleBetBtn">2x</button>
+          <button type="button" class="half-btn" id="halfBetBtn">/2</button>
+        </div>
+      </div>
+      <button type="button" class="primary-action-btn" id="mainActionBtn">Bet</button>
+
+      <div class="mines-count-bar">
+        <span>Mines Count</span>
+        <div class="mines-count-controls">
+          <button type="button" class="mc-step-btn" id="minesMinusBtn">-</button>
+          <span class="mc-val" id="minesCountDisplay">3</span>
+          <button type="button" class="mc-step-btn" id="minesPlusBtn">+</button>
+        </div>
+      </div>
+
+      <div class="status-note" id="statusNote">Select bet and press Bet to start</div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var TOTAL_TILES = 16;
+      var balance = 0.0;
+      var minesCount = 3;
+      var inGame = false;
+      var gameOver = false;
+      var minePositions = [];
+      var revealedSafe = [];
+      var currentMult = 1.0;
+      var soundOn = true;
+
+      var STEP_MULTS = [1.10, 1.27, 1.48, 1.75];
+
+      function getBetValue() {
+        var val = parseFloat(document.getElementById("betInput").value);
+        if (isNaN(val) || val < 1) return 1.0;
+        return Number(val.toFixed(2));
+      }
+
+      function setBetValue(val) {
+        if (inGame) return;
+        var clean = Math.max(1, Math.min(10000, Number(val.toFixed(2))));
+        document.getElementById("betInput").value = clean.toFixed(2);
+      }
+
+      function calcMultiplier(safeCount, mines) {
+        var factor = 0.97;
+        var mult = 1.0;
+        for (var i = 0; i < safeCount; i++) {
+          var remainingTiles = TOTAL_TILES - i;
+          var safeTiles = remainingTiles - mines;
+          if (safeTiles <= 0) break;
+          mult = mult * (remainingTiles / safeTiles) * factor;
+        }
+        return Number(mult.toFixed(2));
+      }
+
+      function renderOddsStrip() {
+        var strip = document.getElementById("oddsStrip");
+        strip.innerHTML = "";
+        var activeStep = revealedSafe.length;
+
+        for (var i = 0; i < 4; i++) {
+          var stepNum = i + 1;
+          var multVal = inGame
+            ? calcMultiplier(stepNum, minesCount).toFixed(2)
+            : (STEP_MULTS[i] || (1 + stepNum * 0.25)).toFixed(2);
+
+          var cell = document.createElement("div");
+          cell.className = "odd-cell" + (inGame && activeStep === stepNum ? " active-step" : "");
+
+          var topLbl = document.createElement("div");
+          topLbl.className = "odd-step-num";
+          topLbl.textContent = stepNum + " 💎";
+
+          var botLbl = document.createElement("div");
+          botLbl.className = "odd-mult-txt";
+          botLbl.textContent = multVal + "x";
+
+          cell.appendChild(topLbl);
+          cell.appendChild(botLbl);
+          strip.appendChild(cell);
+        }
+      }
+
+      function renderGrid() {
+        var grid = document.getElementById("minesGrid");
+        grid.innerHTML = "";
+
+        for (var idx = 0; idx < TOTAL_TILES; idx++) {
+          var tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "mine-tile";
+
+          var isMine = minePositions.indexOf(idx) !== -1;
+          var isSafeRevealed = revealedSafe.indexOf(idx) !== -1;
+
+          if (isSafeRevealed) {
+            tile.classList.add("revealed", "gem");
+            tile.textContent = "💎";
+          } else if (gameOver && isMine) {
+            tile.classList.add("revealed", "bomb");
+            tile.textContent = "💣";
+          } else if (gameOver) {
+            tile.classList.add("dimmed");
+            tile.textContent = "";
+          } else {
+            tile.textContent = "";
+          }
+
+          (function (tileIndex) {
+            tile.addEventListener("click", function () {
+              onTileClick(tileIndex);
+            });
+          })(idx);
+
+          grid.appendChild(tile);
+        }
+      }
+
+      function syncUI(msg) {
+        document.getElementById("balanceDisplay").textContent = balance.toFixed(2);
+        document.getElementById("minesCountDisplay").textContent = String(minesCount);
+        document.getElementById("betInput").disabled = inGame;
+        document.getElementById("minesMinusBtn").disabled = inGame;
+        document.getElementById("minesPlusBtn").disabled = inGame;
+
+        var actionBtn = document.getElementById("mainActionBtn");
+        if (inGame) {
+          var payout = (getBetValue() * currentMult).toFixed(2);
+          actionBtn.textContent = "Cashout " + payout + " Br";
+          actionBtn.classList.add("cashout-mode");
+        } else {
+          actionBtn.textContent = "Bet";
+          actionBtn.classList.remove("cashout-mode");
+        }
+
+        if (msg) {
+          document.getElementById("statusNote").textContent = msg;
+        }
+
+        renderOddsStrip();
+        renderGrid();
+      }
+
+      function generateMines(count) {
+        var indices = [];
+        for (var i = 0; i < TOTAL_TILES; i++) indices.push(i);
+        for (var j = indices.length - 1; j > 0; j--) {
+          var k = Math.floor(Math.random() * (j + 1));
+          var tmp = indices[j];
+          indices[j] = indices[k];
+          indices[k] = tmp;
+        }
+        return indices.slice(0, count);
+      }
+
+      function startGame() {
+        var bet = getBetValue();
+        if (bet > balance) {
+          syncUI("Insufficient balance (0.00 Br)");
+          return;
+        }
+
+        balance = Number((balance - bet).toFixed(2));
+        inGame = true;
+        gameOver = false;
+        revealedSafe = [];
+        currentMult = 1.0;
+        minePositions = generateMines(minesCount);
+        syncUI("Tap tiles to reveal gems or cash out");
+      }
+
+      function cashoutGame() {
+        if (!inGame || revealedSafe.length === 0) return;
+        var winAmount = Number((getBetValue() * currentMult).toFixed(2));
+        balance = Number((balance + winAmount).toFixed(2));
+        inGame = false;
+        gameOver = true;
+        syncUI("Cashed out +" + winAmount.toFixed(2) + " Br (" + currentMult.toFixed(2) + "x)");
+      }
+
+      function onTileClick(idx) {
+        if (!inGame || gameOver) return;
+        if (revealedSafe.indexOf(idx) !== -1) return;
+
+        if (minePositions.indexOf(idx) !== -1) {
+          inGame = false;
+          gameOver = true;
+          currentMult = 1.0;
+          syncUI("Boom! Hit a mine");
+          return;
+        }
+
+        revealedSafe.push(idx);
+        currentMult = calcMultiplier(revealedSafe.length, minesCount);
+
+        var maxSafe = TOTAL_TILES - minesCount;
+        if (revealedSafe.length >= maxSafe) {
+          var fullWin = Number((getBetValue() * currentMult).toFixed(2));
+          balance = Number((balance + fullWin).toFixed(2));
+          inGame = false;
+          gameOver = true;
+          syncUI("All gems cleared! Won +" + fullWin.toFixed(2) + " Br");
+        } else {
+          syncUI("Multiplier: " + currentMult.toFixed(2) + "x");
+        }
+      }
+
+      document.getElementById("mainActionBtn").addEventListener("click", function () {
+        if (inGame) {
+          if (revealedSafe.length === 0) {
+            syncUI("Reveal at least 1 gem to cash out");
+            return;
+          }
+          cashoutGame();
+        } else {
+          startGame();
+        }
+      });
+
+      document.getElementById("doubleBetBtn").addEventListener("click", function () {
+        setBetValue(getBetValue() * 2);
+      });
+
+      document.getElementById("halfBetBtn").addEventListener("click", function () {
+        setBetValue(getBetValue() / 2);
+      });
+
+      document.getElementById("minesMinusBtn").addEventListener("click", function () {
+        if (inGame) return;
+        minesCount = Math.max(1, minesCount - 1);
+        syncUI("Mines count: " + minesCount);
+      });
+
+      document.getElementById("minesPlusBtn").addEventListener("click", function () {
+        if (inGame) return;
+        minesCount = Math.min(15, minesCount + 1);
+        syncUI("Mines count: " + minesCount);
+      });
+
+      document.getElementById("soundToggleBtn").addEventListener("click", function () {
+        soundOn = !soundOn;
+        document.getElementById("soundToggleBtn").textContent = soundOn ? "🔊" : "🔇";
+      });
+
+      document.getElementById("menuToggleBtn").addEventListener("click", function () {
+        syncUI("Mines: 1–15 mines on a 4x4 grid");
+      });
+
+      document.getElementById("infoToggleBtn").addEventListener("click", function () {
+        syncUI("Find gems to raise multiplier, avoid mines");
+      });
+
+      syncUI("Select bet and press Bet to start");
+    })();
+  </script>
+</body>
+</html>
