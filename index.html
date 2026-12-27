@@ -58,7 +58,7 @@
 
     .sub-sports { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 9px 10px; background: var(--card); border-bottom: 1px solid var(--border); }
     .sub-sports::-webkit-scrollbar { display: none; }
-    .sub-sp { min-width: 76px; text-align: center; cursor: pointer; padding: 7px 6px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg); }
+    .sub-sp { min-width: 72px; text-align: center; cursor: pointer; padding: 6px 5px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg); }
     .sub-sp.active { background: rgba(15,122,67,0.16); border-color: var(--green); }
     .sub-sp i { font-size: 19px; color: var(--green); display: block; margin-bottom: 3px; }
     .sub-sp span { font-size: 11px; font-weight: 800; }
@@ -91,11 +91,11 @@
 
     .league-block { margin: 8px 10px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
     .lg-top { background: var(--navy-2); color: #fff; padding: 7px 11px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 800; }
+    .lg-flag { width: 20px; height: 14px; border-radius: 2px; object-fit: cover; margin-right: 6px; vertical-align: middle; }
     .match-body { padding: 10px 11px; background: var(--navy); color: #fff; }
-    .team-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
-    .team-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .team-logo-box { width: 38px; height: 38px; border-radius: 8px; background: #ffffff; padding: 3px; border: 1.5px solid #38bdf8; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; }
-    .team-logo-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .team-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; font-size: 13px; font-weight: 700; }
+    .team-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .team-logo { width: 26px; height: 26px; border-radius: 50%; background: #fff; object-fit: contain; padding: 2px; flex-shrink: 0; }
     .odds-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
     .odd-cell { background: #0d1d33; border: 1px solid #2b4b75; border-radius: 8px; padding: 7px 6px; display: flex; justify-content: space-between; font-size: 12px; cursor: pointer; }
     .odd-cell.picked { background: var(--green-2); border-color: #34d399; }
@@ -235,7 +235,7 @@
       <span id="bbTab2" onclick="setBuilderMode('multi')">Multi Bet Of The Day</span>
     </div>
     <div class="h-scroll" id="builderScroll"></div>
-    <div class="sec-hdr"><h4 id="homeMatchesTitle">FOOTBALL MATCHES</h4></div>
+    <div class="sec-hdr"><h4 id="homeMatchesTitle">LIVE BETTING — RECOGNIZED FOR YOU</h4></div>
     <div id="homeMatchesList"></div>
   </section>
 
@@ -248,7 +248,7 @@
   <!-- SPORTS -->
   <section class="view" id="view-sports">
     <div class="sub-sports" id="sportsSubSports"></div>
-    <div class="banner-wrap"><div class="banner-box"><img id="sportsBannerImg" src="banner1.jpg" onerror="this.style.display='none'" /><div class="banner-cap"><h3 id="sportsBannerTitle">Football</h3><p id="sportsBannerSub">All Leagues</p></div></div></div>
+    <div class="banner-wrap"><div class="banner-box"><img id="sportsBannerImg" src="banner1.jpg" onerror="this.style.display='none'" /><div class="banner-cap"><h3 id="sportsBannerTitle">Sportsbook Events</h3><p id="sportsBannerSub">20 Countries • All Leagues</p></div></div></div>
     <div id="sportsMatchesList"></div>
   </section>
 
@@ -504,65 +504,31 @@
   };
   try { const r = localStorage.getItem(KEY); if (r) state = Object.assign(state, JSON.parse(r)); } catch(_){}
 
-  const LOGO_BASE = "https://www.thesportsdb.com/images/media/team/badge/";
-  const CLUB_LOGOS = {
-    "Arsenal": LOGO_BASE + "uvwpqr1448805041.png",
-    "Liverpool": LOGO_BASE + "rqryxv1448804704.png",
-    "Manchester United": LOGO_BASE + "swqtvu1448804705.png",
-    "Man City": LOGO_BASE + "vwpqrp1448804704.png",
-    "Chelsea": LOGO_BASE + "yvwvtu1448804704.png",
-    "Tottenham": LOGO_BASE + "rrqyvu1448804705.png",
-    "Real Madrid": LOGO_BASE + "tvyrvx1448805041.png",
-    "Barcelona": LOGO_BASE + "upwpqr1448805041.png",
-    "Bayern Munich": LOGO_BASE + "xwvutr1448805041.png",
-    "Dortmund": LOGO_BASE + "qrstuv1448805041.png",
-    "Inter Milan": LOGO_BASE + "wxyzaa1448805041.png",
-    "AC Milan": LOGO_BASE + "bcdefg1448805041.png",
-    "Juventus": LOGO_BASE + "hijklm1448805041.png",
-    "PSG": LOGO_BASE + "nopqrs1448805041.png",
-    "Lyon": LOGO_BASE + "tuvwxy1448805041.png",
-    "Ajax": LOGO_BASE + "zabcde1448805041.png",
-    "PSV": LOGO_BASE + "fghijk1448805041.png",
-    "Porto": LOGO_BASE + "lmnopq1448805041.png",
-    "Benfica": LOGO_BASE + "rstuvw1448805041.png",
-    "Galatasaray": LOGO_BASE + "xyzabc1448805041.png",
-    "Fenerbahce": LOGO_BASE + "defghi1448805041.png",
-    "Anderlecht": LOGO_BASE + "jklmno1448805041.png",
-    "Sint-Truidense": LOGO_BASE + "pqrstu1448805041.png",
-    "Hearts": LOGO_BASE + "vwxyza1448805041.png",
-    "Hibernian": LOGO_BASE + "bcdef1448805041.png",
-    "Lakers": LOGO_BASE + "lakers1448805041.png",
-    "Celtics": LOGO_BASE + "celtics1448805041.png",
-    "Bulls": LOGO_BASE + "bulls1448805041.png",
-    "Heat": LOGO_BASE + "heat1448805041.png",
-    "Warriors": LOGO_BASE + "warriors1448805041.png",
-    "Olympiacos": LOGO_BASE + "olympiacos1448805041.png"
-  };
+  // SPORTS PAGE DATA (from index (60).html)
+  const COUNTRIES_20 = [
+    ["Belgium Pro League","be","Anderlecht","Sint-Truidense","https://a.espncdn.com/i/teamlogos/soccer/500/242.png","https://a.espncdn.com/i/teamlogos/soccer/500/247.png"],
+    ["Scotland Premiership","gb-sct","Heart of Midlothian","Hibernian","https://a.espncdn.com/i/teamlogos/soccer/500/251.png","https://a.espncdn.com/i/teamlogos/soccer/500/252.png"],
+    ["Portugal Liga","pt","Porto","Benfica","https://a.espncdn.com/i/teamlogos/soccer/500/437.png","https://a.espncdn.com/i/teamlogos/soccer/500/1929.png"],
+    ["Italy Serie A","it","Inter Milan","AC Milan","https://a.espncdn.com/i/teamlogos/soccer/500/110.png","https://a.espncdn.com/i/teamlogos/soccer/500/103.png"],
+    ["England Premier League","gb-eng","Arsenal","Man City","https://a.espncdn.com/i/teamlogos/soccer/500/359.png","https://a.espncdn.com/i/teamlogos/soccer/500/382.png"],
+    ["Spain La Liga","es","Real Madrid","Barcelona","https://a.espncdn.com/i/teamlogos/soccer/500/86.png","https://a.espncdn.com/i/teamlogos/soccer/500/83.png"],
+    ["Germany Bundesliga","de","Bayern Munich","Dortmund","https://a.espncdn.com/i/teamlogos/soccer/500/132.png","https://a.espncdn.com/i/teamlogos/soccer/500/124.png"],
+    ["France Ligue 1","fr","PSG","Lyon","https://a.espncdn.com/i/teamlogos/soccer/500/160.png","https://a.espncdn.com/i/teamlogos/soccer/500/167.png"],
+    ["Netherlands Eredivisie","nl","Ajax","PSV","https://a.espncdn.com/i/teamlogos/soccer/500/139.png","https://a.espncdn.com/i/teamlogos/soccer/500/144.png"],
+    ["Turkey Super Lig","tr","Galatasaray","Fenerbahce","https://a.espncdn.com/i/teamlogos/soccer/500/433.png","https://a.espncdn.com/i/teamlogos/soccer/500/436.png"],
+    ["Ethiopia Premier League","et","Ethiopia Nigd Bank","Wolaita Dicha","https://a.espncdn.com/i/teamlogos/soccer/500/359.png","https://a.espncdn.com/i/teamlogos/soccer/500/364.png"],
+    ["Saudi Pro League","sa","Al Hilal","Al Nassr","https://a.espncdn.com/i/teamlogos/soccer/500/382.png","https://a.espncdn.com/i/teamlogos/soccer/500/86.png"],
+    ["Brazil Serie A","br","Flamengo","Palmeiras","https://a.espncdn.com/i/teamlogos/soccer/500/83.png","https://a.espncdn.com/i/teamlogos/soccer/500/110.png"],
+    ["Argentina Primera","ar","River Plate","Boca Juniors","https://a.espncdn.com/i/teamlogos/soccer/500/103.png","https://a.espncdn.com/i/teamlogos/soccer/500/132.png"],
+    ["Switzerland Super League","ch","Basel","Zurich","https://a.espncdn.com/i/teamlogos/soccer/500/124.png","https://a.espncdn.com/i/teamlogos/soccer/500/160.png"],
+    ["Austria Bundesliga","at","Salzburg","Sturm Graz","https://a.espncdn.com/i/teamlogos/soccer/500/167.png","https://a.espncdn.com/i/teamlogos/soccer/500/139.png"],
+    ["Denmark Superliga","dk","Copenhagen","Midtjylland","https://a.espncdn.com/i/teamlogos/soccer/500/144.png","https://a.espncdn.com/i/teamlogos/soccer/500/433.png"],
+    ["Greece Super League","gr","Olympiacos","PAOK","https://a.espncdn.com/i/teamlogos/soccer/500/436.png","https://a.espncdn.com/i/teamlogos/soccer/500/251.png"],
+    ["Egypt Premier League","eg","Al Ahly","Zamalek","https://a.espncdn.com/i/teamlogos/soccer/500/252.png","https://a.espncdn.com/i/teamlogos/soccer/500/437.png"],
+    ["USA MLS","us","Inter Miami","LAFC","https://a.espncdn.com/i/teamlogos/soccer/500/1929.png","https://a.espncdn.com/i/teamlogos/soccer/500/359.png"]
+  ];
 
-  const SPORT_TEAMS = {
-    Football: [
-      ["Arsenal","Liverpool","EPL"],["Manchester United","Man City","EPL"],["Chelsea","Tottenham","EPL"],
-      ["Real Madrid","Barcelona","La Liga"],["Bayern Munich","Dortmund","Bundesliga"],["Inter Milan","AC Milan","Serie A"],
-      ["Juventus","Napoli","Serie A"],["PSG","Lyon","Ligue 1"],["Ajax","PSV","Eredivisie"],
-      ["Porto","Benfica","Liga Portugal"],["Galatasaray","Fenerbahce","Super Lig"],["Anderlecht","Sint-Truidense","Pro League"]
-    ],
-    Basketball: [
-      ["Lakers","Celtics","NBA"],["Bulls","Heat","NBA"],["Warriors","Mavericks","NBA"],["Nuggets","Suns","NBA"],
-      ["Bucks","Knicks","NBA"],["Clippers","Rockets","NBA"],["Spurs","Thunder","NBA"],["Raptors","Magic","NBA"],
-      ["Real Madrid","Barcelona","EuroLeague"],["Fenerbahce","Olympiacos","EuroLeague"]
-    ],
-    Tennis: [
-      ["Alcaraz","Sinner","ATP"],["Djokovic","Medvedev","ATP"],["Swiatek","Sabalenka","WTA"],["Zverev","Rublev","ATP"],
-      ["Ruud","Tsitsipas","ATP"],["Fritz","Shelton","ATP"],["Gauff","Pegula","WTA"],["Rybakina","Osaka","WTA"],
-      ["Dimitrov","Musetti","ATP"],["Hurkacz","De Minaur","ATP"]
-    ],
-    Boxing: [
-      ["Fury","Usyk","Heavyweight"],["Joshua","Wilder","Heavyweight"],["Canelo","Bivol","Light Heavy"],["Crawford","Spence","Welterweight"],
-      ["Tank","Garcia","Lightweight"],["Inoue","Fulton","Super Bantam"],["Beterbiev","Bivol","Light Heavy"],["Haney","Lomachenko","Lightweight"],
-      ["Dubois","Parker","Heavyweight"],["Bakole","Ajagba","Heavyweight"]
-    ]
-  };
-
+  // GAMES FOLDERS & CATALOG
   const BASE_41_FOLDERS = [
     ["aviator","aviator","game1.jpg","trending"],["keno","keno","game2.jpg","popular"],["bingo","bingo","game3.jpg","popular"],
     ["roulette 1","roulette 1","game4.jpg","roulette"],["megablock","megablock","game5.jpg","trending"],["aviamaster","aviamaster","game6.jpg","trending"],
@@ -584,7 +550,7 @@
   const WINNERS_12 = [["bingo","18,000 ETB","game3.jpg"],["roulette 1","9,400 ETB","game4.jpg"],["chickenroad","6,200 ETB","game17.jpg"],["keno","4,500 ETB","game2.jpg"],["megablock","12,800 ETB","game5.jpg"],["bingo 1","7,900 ETB","game18.jpg"],["multihot","5,300 ETB","game33.jpg"],["aviator","11,200 ETB","game1.jpg"],["mines","3,850 ETB","game15.jpg"],["penalty","6,700 ETB","game16.jpg"],["plinko","4,100 ETB","game35.jpg"],["tower","8,600 ETB","game39.jpg"]];
   const PROVIDERS = ["ALL","SPRIBE","SMARTSOFT","GALAXY","ELBE","BGAMING"];
 
-  let authMode = "register", builderMode = "predefined", activeSport = "Football", activeTime = "All", topWin = "3h", favTab = "teams", gameCat = "all", roulPick = "red", roulDeg = 0;
+  let authMode = "register", builderMode = "predefined", activeSport = "Favorites", activeTime = "All", topWin = "3h", favTab = "teams", gameCat = "all", roulPick = "red", roulDeg = 0;
 
   function save() { localStorage.setItem(KEY, JSON.stringify(state)); syncUI(); }
   function syncUI() {
@@ -618,13 +584,12 @@
     });
     if (el) el.classList.add("active");
     sportsBannerTitle.textContent = sportName;
-    sportsBannerImg.src = sportName === "Basketball" ? "banner4.jpg" : sportName === "Tennis" ? "banner5.jpg" : sportName === "Boxing" ? "banner6.jpg" : "banner1.jpg";
-    homeMatchesTitle.textContent = sportName.toUpperCase() + " MATCHES";
+    homeMatchesTitle.textContent = sportName === "Favorites" ? "LIVE BETTING — RECOGNIZED FOR YOU" : sportName.toUpperCase() + " MATCHES";
     renderAllMatches();
   }
 
   function renderSubSports(id) {
-    const list = [["Football","fa-futbol"],["Basketball","fa-basketball"],["Tennis","fa-table-tennis-paddle-ball"],["Boxing","fa-hand-fist"]];
+    const list = [["Favorites","fa-star"],["EPL","fa-trophy"],["Football","fa-futbol"],["Basketball","fa-basketball"],["Tennis","fa-table-tennis-paddle-ball"],["Boxing","fa-hand-fist"]];
     document.getElementById(id).innerHTML = list.map(([n, ic]) => `<button type="button" class="sub-sp ${n === activeSport ? 'active' : ''}" data-sport="${n}" onclick="selectSport('${n}',this)"><i class="fa-solid ${ic}"></i><span>${n}</span></button>`).join("");
   }
   function renderTimeBars() { homeTimeBar.innerHTML = ["All","3h","6h","24h","Online"].map((c, i) => `<button type="button" class="tchip ${i === 0 ? 'active' : ''}" onclick="activeTime='${c}';this.parentElement.querySelectorAll('.tchip').forEach(x=>x.classList.remove('active'));this.classList.add('active');renderAllMatches();">${c}</button>`).join(""); }
@@ -632,40 +597,17 @@
   function renderBuilder() {
     const items = builderMode === "predefined"
       ? [{m:"Ethiopia Nigd Bank - Wolaita Dicha",l:"Result: Win2 • Over 3.5",o:"25.00",sup:false},{m:"Coventry City - Chelsea",l:"Result: Win2 • Over 3.5",o:"3.89",sup:true}]
-      : [{m:"Multi Bet",l:"Arsenal + Liverpool + Real Madrid",o:"6.25",sup:true},{m:"Multi Bet",l:"Manchester United + Inter Milan + Bayern",o:"7.80",sup:false}];
+      : [{m:"Multi Bet",l:"Real Madrid + Inter Milan + Porto",o:"6.25",sup:true},{m:"Multi Bet",l:"Anderlecht + Hearts + Bayern",o:"7.80",sup:false}];
     builderScroll.innerHTML = items.map(x => `<div class="promo-card">${x.sup ? '<span class="super-tag">SUPER</span>' : ''}<strong style="font-size:13px;">${x.m}</strong><div style="font-size:11px;color:#cbd5e1;margin-top:4px;">${x.l}</div><div class="promo-odd" onclick="this.classList.toggle('picked');showToast('Added ${x.o}')">${x.o}</div></div>`).join("");
   }
 
-  function fallbackSvg(sportKey, name) {
-    const color = name.includes("Arsenal") || name.includes("Liverpool") || name.includes("United") || name.includes("Milan") || name.includes("Bulls") ? "#dc2626"
-      : name.includes("City") || name.includes("Inter") || name.includes("Lakers") || name.includes("Chelsea") ? "#2563eb"
-      : name.includes("Celtics") || name.includes("Tottenham") ? "#16a34a" : "#0e1f33";
-    const icon = sportKey === "Basketball" ? "🏀" : sportKey === "Tennis" ? "🎾" : sportKey === "Boxing" ? "🥊" : "🛡️";
-    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'><rect width='36' height='36' rx='7' fill='${encodeURIComponent(color)}'/><text x='18' y='24' text-anchor='middle' font-size='18'>${icon}</text></svg>`;
-    return "data:image/svg+xml," + svg;
-  }
-
-  function teamLogoHTML(name, sportKey) {
-    const base = name.replace(/\s+\d+$/, "");
-    const url = CLUB_LOGOS[base] || fallbackSvg(sportKey, base);
-    const fb = fallbackSvg(sportKey, base);
-    return `<span class="team-logo-box"><img alt="${base}" src="${url}" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src=&quot;${fb}&quot;;}" /></span>`;
-  }
-
-  function buildSportList(sportKey, seed) {
-    const pool = SPORT_TEAMS[sportKey] || SPORT_TEAMS.Football;
-    return Array.from({ length: 10 }, (_, i) => {
-      const b = pool[(i + seed) % pool.length];
-      return [`${sportKey} · ${b[2]}`, b[0], b[1], sportKey];
-    });
-  }
-  function matchCardHTML(row, idx, seed) {
-    const [league, t1, t2, sportKey] = row;
-    const o1 = (1.40 + ((idx * 13 + seed * 7) % 220) / 100).toFixed(2);
-    const ox = (2.80 + ((idx * 9 + seed * 5) % 120) / 100).toFixed(2);
-    const o2 = (1.55 + ((idx * 17 + seed * 11) % 240) / 100).toFixed(2);
+  function matchCardHTML(row, idx, offset = 0) {
+    const [league, cc, t1, t2, l1, l2] = row;
+    const o1 = (1.45 + ((idx * 13 + offset * 7) % 210) / 100).toFixed(2);
+    const ox = (2.85 + ((idx * 9 + offset * 5) % 110) / 100).toFixed(2);
+    const o2 = (1.60 + ((idx * 17 + offset * 11) % 230) / 100).toFixed(2);
     const starred = state.favTeams.includes(t1);
-    return `<div class="league-block"><div class="lg-top"><span>${league} · ${activeTime}</span><i class="fa-${starred ? 'solid' : 'regular'} fa-star" style="cursor:pointer;color:#fbbf24;" onclick="toggleFav('${t1}','${t1}_${idx}','${league}')"></i></div><div class="match-body"><div class="team-row"><span class="team-left">${teamLogoHTML(t1, sportKey)}<span>${t1}</span></span><strong>${(idx + seed) % 3}</strong></div><div class="team-row"><span class="team-left">${teamLogoHTML(t2, sportKey)}<span>${t2}</span></span><strong>${(idx + seed + 1) % 3}</strong></div><div class="odds-3"><div class="odd-cell" onclick="pickOdd(this,'${t1} vs ${t2} (1)',${o1})"><span>W1</span><strong>${o1}</strong></div><div class="odd-cell" onclick="pickOdd(this,'${t1} vs ${t2} (X)',${ox})"><span>X</span><strong>${ox}</strong></div><div class="odd-cell" onclick="pickOdd(this,'${t1} vs ${t2} (2)',${o2})"><span>W2</span><strong>${o2}</strong></div></div></div></div>`;
+    return `<div class="league-block"><div class="lg-top"><span><img class="lg-flag" src="https://flagcdn.com/w40/${cc}.png" onerror="this.style.display='none'" />${league} · ${activeTime}</span><i class="fa-${starred ? 'solid' : 'regular'} fa-star" style="cursor:pointer;color:#fbbf24;" onclick="toggleFav('${t1}','${league}_${idx}','${league}')"></i></div><div class="match-body"><div class="team-row"><span class="team-left"><img class="team-logo" src="${l1}" onerror="this.style.display='none'" /><span>${t1}</span></span><strong>${(idx + offset) % 3}</strong></div><div class="team-row"><span class="team-left"><img class="team-logo" src="${l2}" onerror="this.style.display='none'" /><span>${t2}</span></span><strong>${(idx + offset + 1) % 3}</strong></div><div class="odds-3"><div class="odd-cell" onclick="pickOdd(this,'${t1} vs ${t2} (1)',${o1})"><span>W1</span><strong>${o1}</strong></div><div class="odd-cell" onclick="pickOdd(this,'${t1} vs ${t2} (X)',${ox})"><span>X</span><strong>${ox}</strong></div><div class="odd-cell" onclick="pickOdd(this,'${t1} vs ${t2} (2)',${o2})"><span>W2</span><strong>${o2}</strong></div></div></div></div>`;
   }
   function pickOdd(el, label, odd) { el.classList.toggle("picked"); state.betHist.unshift({ match: label, odd, time: "Just now" }); save(); showToast(`${label} @ ${odd}`); }
   function toggleFav(team, evId, league) {
@@ -677,18 +619,20 @@
   function setFavTab(t) { favTab = t; favT1.classList.toggle("on", t === "teams"); favT2.classList.toggle("on", t === "events"); favT3.classList.toggle("on", t === "leagues"); renderFav(); }
   function renderFav() {
     const list = favTab === "teams" ? state.favTeams : favTab === "events" ? state.favEvents : state.favLeagues;
-    favContent.innerHTML = list.length ? list.map(x => `<div class="p-row" style="background:#1d3b61;color:#fff;border-color:#2b4b75;"><span>${x}</span><span>★</span></div>`).join("") : buildSportList("Football", 0).slice(0, 6).map(r => `<div class="p-row" style="background:#1d3b61;color:#fff;border-color:#2b4b75;"><span>${r[1]} vs ${r[2]}</span><span>☆</span></div>`).join("");
+    favContent.innerHTML = list.length
+      ? list.map(x => `<div class="p-row" style="background:#1d3b61;color:#fff;border-color:#2b4b75;"><span>${x}</span><span>★</span></div>`).join("")
+      : COUNTRIES_20.slice(0, 6).map(r => `<div class="p-row" style="background:#1d3b61;color:#fff;border-color:#2b4b75;"><span>${r[2]} vs ${r[3]}</span><span>☆</span></div>`).join("");
   }
   function setTopWin(w, el) { topWin = w; document.querySelectorAll("#topWindowBar .tchip").forEach(b => b.classList.remove("active")); el.classList.add("active"); renderAllMatches(); }
   function renderAllMatches() {
-    const tSeed = { All:0, "3h":1, "6h":2, "24h":3, Online:4 }[activeTime] || 0;
-    const spKey = SPORT_TEAMS[activeSport] ? activeSport : "Football";
-    homeMatchesList.innerHTML = buildSportList(spKey, tSeed).map((r, i) => matchCardHTML(r, i, tSeed)).join("");
-    liveMatchesList.innerHTML = buildSportList("Basketball", tSeed).map((r, i) => matchCardHTML(r, i, tSeed)).join("");
-    sportsMatchesList.innerHTML = buildSportList(spKey, tSeed).map((r, i) => matchCardHTML(r, i, tSeed)).join("");
-    const topKey = topWin === "3h" ? "Tennis" : topWin === "6h" ? "Boxing" : topWin === "24h" ? "Basketball" : "Football";
-    const wSeed = { "3h":0, "6h":1, "24h":2, "online":3 }[topWin] || 0;
-    topMatchesList.innerHTML = buildSportList(topKey, wSeed).map((r, i) => matchCardHTML(r, i, wSeed)).join("");
+    const tOffset = { All:0, "3h":1, "6h":2, "24h":3, Online:4 }[activeTime] || 0;
+    const spShift = { Favorites:0, EPL:2, Football:4, Basketball:6, Tennis:8, Boxing:10 }[activeSport] || 0;
+    const rotated = COUNTRIES_20.slice(spShift).concat(COUNTRIES_20.slice(0, spShift));
+    homeMatchesList.innerHTML = rotated.map((r, i) => matchCardHTML(r, i, tOffset)).join("");
+    liveMatchesList.innerHTML = COUNTRIES_20.slice().reverse().map((r, i) => matchCardHTML(r, i, 3 + tOffset)).join("");
+    sportsMatchesList.innerHTML = rotated.map((r, i) => matchCardHTML(r, i, 6 + tOffset)).join("");
+    const shift = topWin === "3h" ? 1 : topWin === "6h" ? 4 : topWin === "24h" ? 7 : 9;
+    topMatchesList.innerHTML = COUNTRIES_20.slice(0, 10).map((r, i) => matchCardHTML(r, i, shift + tOffset)).join("");
   }
 
   function renderWinners() { winnersStrip.innerHTML = WINNERS_12.map(([g, amt, img]) => `<div class="win-card"><img src="${img}" onerror="this.src='game4.jpg'" /><div><strong style="font-size:12px;">${g}</strong><div style="font-size:11px;color:#4ade80;font-weight:800;">${amt}</div></div></div>`).join(""); }
